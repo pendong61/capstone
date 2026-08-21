@@ -1,0 +1,328 @@
+(function (global) {
+    "use strict";
+
+    var NODE_WIDTH = 172;
+    var NODE_HEIGHT = 64;
+    var SPOUSE_GAP = 18;
+    var SIBLING_GAP = 26;
+    var LEVEL_HEIGHT = 132;
+    var SVG_NS = "http://www.w3.org/2000/svg";
+
+    function createElement(name, attributes) {
+        var element = document.createElementNS(SVG_NS, name);
+        Object.keys(attributes || {}).forEach(function (key) {
+            element.setAttribute(key, attributes[key]);
+        });
+        return element;
+    }
+
+    function unitWidth(node) {
+        var spouseCount = (node.spouses || []).length;
+        return NODE_WIDTH + spouseCount * (NODE_WIDTH + SPOUSE_GAP);
+    }
+
+    function unitCentre(node) {
+        return node.left + unitWidth(node) / 2;
+    }
+
+    function layout(node, depth, cursor) {
+        node.depth = depth;
+        node.y = depth * LEVEL_HEIGHT;
+
+        var width = unitWidth(node);
+        var children = node.children || [];
+
+        if (children.length === 0) {
+            node.left = cursor.value;
+            node.x = cursor.value + NODE_WIDTH / 2;
+            cursor.value += width + SIBLING_GAP;
+            return;
+        }
+
+        var branchStart = cursor.value;
+
+        children.forEach(function (child) {
+            layout(child, depth + 1, cursor);
+        });
+
+        var first = children[0];
+        var last = children[children.length - 1];
+        var centre = (unitCentre(first) + unitCentre(last)) / 2;
+        var desiredLeft = centre - width / 2;
+
+        if (desiredLeft < branchStart) {
+            desiredLeft = branchStart;
+        }
+
+        node.left = desiredLeft;
+        node.x = desiredLeft + NODE_WIDTH / 2;
+        cursor.value = Math.max(cursor.value, desiredLeft + width + SIBLING_GAP);
+    }
+
+    function flatten(node, collection) {
+        collection.push(node);
+        (node.children || []).forEach(function (child) {
+            flatten(child, collection);
+        });
+        return collection;
+    }
+
+    function anchorPoint(node) {
+        if ((node.spouses || []).length === 0) {
+            return node.x;
+        }
+        return unitCentre(node);
+    }
+
+    function buildCard(person, x, y, options, extraClass) {
+        var group = createElement("g", {
+            "class": "tree-node-card " + (extraClass || ""),
+            "transform": "translate(" + x + "," + y + ")"
+        });
+
+        var accent = person.sex === "Male" ? "#0fb9a4" : "#ef5f7d";
+        if (person.status !== "Active") {
+            accent = "#8a97a8";
+        }
+
+        group.appendChild(createElement("rect", {
+            "class": "node-body",
+            x: 0,
+            y: 0,
+            width: NODE_WIDTH,
+            height: NODE_HEIGHT,
+            rx: 12,
+            ry: 12
+        }));
+
+        group.appendChild(createElement("rect", {
+            x: 0,
+            y: 0,
+            width: 5,
+            height: NODE_HEIGHT,
+            rx: 3,
+            ry: 3,
+            fill: accent
+        }));
+
+        group.appendChild(createElement("circle", {
+            cx: 30,
+            cy: NODE_HEIGHT / 2,
+            r: 16,
+            fill: person.sex === "Male" ? "rgba(15,185,164,0.16)" : "rgba(239,95,125,0.16)"
+        }));
+
+        var initials = createElement("text", {
+            x: 30,
+            y: NODE_HEIGHT / 2 + 4,
+            "text-anchor": "middle",
+            "font-size": 11,
+            "font-weight": 700,
+            fill: accent
+        });
+        initials.textContent = person.initials;
+        group.appendChild(initials);
+
+        var name = createElement("text", { "class": "node-name", x: 54, y: 26 });
+        name.textContent = truncate(person.short_name || person.name, 17);
+        group.appendChild(name);
+
+        var meta = createElement("text", { "class": "node-meta", x: 54, y: 42 });
+        meta.textContent = person.sex.charAt(0) + " | " + person.age + " yrs";
+        group.appendChild(meta);
+
+        var extra = createElement("text", { "class": "node-meta", x: 54, y: 55 });
+        extra.textContent = person.household ? person.household : "Unassigned";
+        group.appendChild(extra);
+
+        var title = createElement("title", {});
+        title.textContent = person.name + " | " + person.sex + " | " + person.age + " years old | " + (person.purok || "No purok");
+        group.appendChild(title);
+
+        if (options.profileUrl) {
+            group.addEventListener("click", function () {
+                window.location.href = options.profileUrl + person.id;
+            });
+        }
+
+        return group;
+    }
+
+    function truncate(value, limit) {
+        if (!value) {
+            return "";
+        }
+        return value.length > limit ? value.substring(0, limit - 1) + "." : value;
+    }
+
+    function connector(fromX, fromY, toX, toY) {
+        var midY = fromY + (toY - fromY) / 2;
+        return "M " + fromX + " " + fromY +
+            " L " + fromX + " " + (midY - 8) +
+            " Q " + fromX + " " + midY + " " + (fromX + (toX > fromX ? 8 : -8)) + " " + midY +
+            " L " + (toX - (toX > fromX ? 8 : -8)) + " " + midY +
+            " Q " + toX + " " + midY + " " + toX + " " + (midY + 8) +
+            " L " + toX + " " + toY;
+    }
+
+    function render(containerId, treeData, options) {
+        var container = document.getElementById(containerId);
+        if (!container || !treeData) {
+            return;
+        }
+
+        options = options || {};
+        var invert = options.mode === "ancestors";
+
+        if (invert) {
+            normaliseAncestors(treeData);
+        }
+
+        var cursor = { value: 0 };
+        layout(treeData, 0, cursor);
+
+        var nodes = flatten(treeData, []);
+        var minX = Infinity;
+        var maxX = -Infinity;
+        var minY = Infinity;
+        var maxY = -Infinity;
+
+        nodes.forEach(function (node) {
+            if (invert) {
+                node.y = -node.y;
+            }
+            minX = Math.min(minX, node.left);
+            maxX = Math.max(maxX, node.left + unitWidth(node));
+            minY = Math.min(minY, node.y);
+            maxY = Math.max(maxY, node.y + NODE_HEIGHT);
+        });
+
+        var padding = 60;
+        var width = (maxX - minX) + padding * 2;
+        var height = (maxY - minY) + padding * 2;
+
+        container.innerHTML = "";
+        var svg = createElement("svg", {
+            id: "familyTreeCanvas",
+            xmlns: SVG_NS,
+            width: "100%",
+            height: "100%",
+            viewBox: "0 0 " + Math.max(width, 600) + " " + Math.max(height, 400)
+        });
+
+        var viewport = createElement("g", { id: "familyTreeViewport" });
+        svg.appendChild(viewport);
+
+        var offsetX = padding - minX;
+        var offsetY = padding - minY;
+
+        var linkLayer = createElement("g", {});
+        var nodeLayer = createElement("g", {});
+        viewport.appendChild(linkLayer);
+        viewport.appendChild(nodeLayer);
+
+        nodes.forEach(function (node) {
+            var baseX = node.left + offsetX;
+            var baseY = node.y + offsetY;
+
+            (node.spouses || []).forEach(function (spouse, index) {
+                var spouseX = baseX + (index + 1) * (NODE_WIDTH + SPOUSE_GAP);
+                var lineY = baseY + NODE_HEIGHT / 2;
+                linkLayer.appendChild(createElement("path", {
+                    "class": "tree-link spouse-link",
+                    d: "M " + (spouseX - SPOUSE_GAP) + " " + lineY + " L " + spouseX + " " + lineY
+                }));
+                nodeLayer.appendChild(buildCard(spouse, spouseX, baseY, options, "spouse-card"));
+            });
+
+            nodeLayer.appendChild(buildCard(node, baseX, baseY, options, "primary-card"));
+
+            (node.children || []).forEach(function (child) {
+                var startX = anchorPoint(node) + offsetX;
+                var startY = invert ? baseY : baseY + NODE_HEIGHT;
+                var endX = child.x + offsetX;
+                var endY = invert ? child.y + offsetY + NODE_HEIGHT : child.y + offsetY;
+                linkLayer.appendChild(createElement("path", {
+                    "class": "tree-link",
+                    d: connector(startX, startY, endX, endY)
+                }));
+            });
+        });
+
+        container.appendChild(svg);
+        enableInteractions(svg, viewport);
+    }
+
+    function normaliseAncestors(node) {
+        node.children = node.parents || [];
+        (node.children || []).forEach(normaliseAncestors);
+    }
+
+    function enableInteractions(svg, viewport) {
+        var scale = 1;
+        var translateX = 0;
+        var translateY = 0;
+        var dragging = false;
+        var startX = 0;
+        var startY = 0;
+
+        function apply() {
+            viewport.setAttribute("transform", "translate(" + translateX + "," + translateY + ") scale(" + scale + ")");
+        }
+
+        svg.addEventListener("mousedown", function (event) {
+            dragging = true;
+            svg.classList.add("dragging");
+            startX = event.clientX - translateX;
+            startY = event.clientY - translateY;
+        });
+
+        window.addEventListener("mousemove", function (event) {
+            if (!dragging) {
+                return;
+            }
+            translateX = event.clientX - startX;
+            translateY = event.clientY - startY;
+            apply();
+        });
+
+        window.addEventListener("mouseup", function () {
+            dragging = false;
+            svg.classList.remove("dragging");
+        });
+
+        svg.addEventListener("wheel", function (event) {
+            event.preventDefault();
+            var factor = event.deltaY < 0 ? 1.12 : 0.89;
+            scale = Math.min(2.6, Math.max(0.28, scale * factor));
+            apply();
+        }, { passive: false });
+
+        var zoomIn = document.getElementById("treeZoomIn");
+        var zoomOut = document.getElementById("treeZoomOut");
+        var reset = document.getElementById("treeReset");
+
+        if (zoomIn) {
+            zoomIn.addEventListener("click", function () {
+                scale = Math.min(2.6, scale * 1.18);
+                apply();
+            });
+        }
+        if (zoomOut) {
+            zoomOut.addEventListener("click", function () {
+                scale = Math.max(0.28, scale * 0.85);
+                apply();
+            });
+        }
+        if (reset) {
+            reset.addEventListener("click", function () {
+                scale = 1;
+                translateX = 0;
+                translateY = 0;
+                apply();
+            });
+        }
+    }
+
+    global.FamilyTree = { render: render };
+})(window);
