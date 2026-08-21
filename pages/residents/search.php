@@ -43,6 +43,7 @@ if ($relationOf > 0 && $engine->exists($relationOf)) {
             'resident_id' => $memberId,
             'name'        => resident_full_name($member),
             'sex'         => $member['sex'],
+            'photo'       => $member['photo'] ?? null,
             'age'         => (int) $member['age'],
             'household'   => $member['household_number'],
             'purok'       => $member['purok_name'],
@@ -132,7 +133,7 @@ include APP_ROOT . '/templates/header.php';
                     <tr>
                         <td>
                             <div class="person-cell">
-                                <div class="person-avatar <?= $relative['sex'] === 'Male' ? 'male' : 'female' ?>"><?= e(strtoupper(substr($relative['name'], 0, 2))) ?></div>
+                                <?= avatar_html($relative) ?>
                                 <div>
                                     <div class="name"><?= e($relative['name']) ?></div>
                                     <div class="meta"><?= e($relative['sex']) ?> | <?= (int) $relative['age'] ?> years old</div>
@@ -171,7 +172,7 @@ include APP_ROOT . '/templates/header.php';
                     <tr>
                         <td>
                             <div class="person-cell">
-                                <div class="person-avatar <?= $result['sex'] === 'Male' ? 'male' : 'female' ?>"><?= e(name_initials($result)) ?></div>
+                                <?= avatar_html($result) ?>
                                 <div>
                                     <div class="name"><?= e(resident_full_name($result)) ?></div>
                                     <div class="meta"><?= e($result['civil_status']) ?> | <?= e($result['educational_attainment']) ?></div>

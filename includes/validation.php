@@ -32,6 +32,7 @@ function validate_resident_input(PDO $pdo, int $excludeId = 0): array
         'status'                 => post_value('status', 'Active'),
         'date_registered'        => post_value('date_registered', date('Y-m-d')),
         'remarks'                => null_if_blank(post_value('remarks')),
+        'photo'                  => null,
         'created_by'             => auth_id() ?: null,
     ];
 
@@ -235,6 +236,7 @@ function resident_form_defaults(): array
         'status'                 => 'Active',
         'date_registered'        => date('Y-m-d'),
         'remarks'                => '',
+        'photo'                  => '',
     ];
 }
 

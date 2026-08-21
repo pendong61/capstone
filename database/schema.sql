@@ -93,6 +93,7 @@ CREATE TABLE `residents` (
   `status`                 ENUM('Active','Deceased','Transferred') NOT NULL DEFAULT 'Active',
   `date_registered`        DATE NOT NULL,
   `remarks`                VARCHAR(255) DEFAULT NULL,
+  `photo`                  VARCHAR(255) DEFAULT NULL,
   `created_by`             INT UNSIGNED DEFAULT NULL,
   `created_at`             DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at`             DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

@@ -166,6 +166,33 @@ function resident_listing_name(array $resident): string
     return $name;
 }
 
+function resident_photo_url(?string $photo): string
+{
+    if (empty($photo)) {
+        return '';
+    }
+    return url(PHOTO_UPLOAD_PATH . rawurlencode($photo));
+}
+
+function avatar_html(array $person, string $extraClass = ''): string
+{
+    $sexClass = ($person['sex'] ?? 'Male') === 'Male' ? 'male' : 'female';
+    $classes = trim('person-avatar ' . $sexClass . ' ' . $extraClass);
+    $photo = resident_photo_url($person['photo'] ?? null);
+
+    $label = isset($person['first_name']) ? resident_full_name($person) : ($person['name'] ?? 'Resident');
+
+    if ($photo !== '') {
+        return '<span class="' . e($classes) . ' has-photo"><img src="' . e($photo) . '" alt="' . e($label) . '"></span>';
+    }
+
+    $initials = isset($person['first_name'])
+        ? name_initials($person)
+        : strtoupper(substr(trim($label), 0, 2));
+
+    return '<span class="' . e($classes) . '">' . e($initials) . '</span>';
+}
+
 function name_initials(array $resident): string
 {
     $first = strtoupper(substr(trim($resident['first_name'] ?? 'X'), 0, 1));

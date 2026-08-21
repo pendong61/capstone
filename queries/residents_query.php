@@ -68,7 +68,7 @@ function resident_build_filter(array $filters): array
 function resident_get_filtered(PDO $pdo, array $filters, int $limit, int $offset): array
 {
     $filter = resident_build_filter($filters);
-    $sql = "SELECT r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix,
+    $sql = "SELECT r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.photo,
                    r.sex, r.birthdate, r.civil_status, r.educational_attainment, r.occupation,
                    r.employment_status, r.school_name, r.youth_classification, r.relation_to_head,
                    r.status, r.is_voter, r.is_pwd, r.is_fourps, r.contact_number,
@@ -201,13 +201,13 @@ function resident_create(PDO $pdo, array $data): int
                  relation_other_detail, sex, birthdate, birthplace, civil_status, educational_attainment,
                  school_name, occupation, employment_status, youth_classification, monthly_income,
                  contact_number, religion, ethnicity, is_voter, is_pwd, is_solo_parent, is_fourps,
-                 status, date_registered, remarks, created_by)
+                 status, date_registered, remarks, photo, created_by)
             VALUES
                 (:household_id, :first_name, :middle_name, :last_name, :suffix, :relation_to_head,
                  :relation_other_detail, :sex, :birthdate, :birthplace, :civil_status, :educational_attainment,
                  :school_name, :occupation, :employment_status, :youth_classification, :monthly_income,
                  :contact_number, :religion, :ethnicity, :is_voter, :is_pwd, :is_solo_parent, :is_fourps,
-                 :status, :date_registered, :remarks, :created_by)";
+                 :status, :date_registered, :remarks, :photo, :created_by)";
     $statement = $pdo->prepare($sql);
     $statement->execute(resident_bind_data($data));
     return (int) $pdo->lastInsertId();
@@ -243,6 +243,7 @@ function resident_update(PDO $pdo, int $residentId, array $data): bool
                 status = :status,
                 date_registered = :date_registered,
                 remarks = :remarks,
+                photo = :photo,
                 created_by = :created_by
             WHERE resident_id = :resident_id";
     $statement = $pdo->prepare($sql);
@@ -281,6 +282,7 @@ function resident_bind_data(array $data): array
         ':status'                 => $data['status'],
         ':date_registered'        => $data['date_registered'],
         ':remarks'                => $data['remarks'],
+        ':photo'                  => $data['photo'] ?? null,
         ':created_by'             => $data['created_by'],
     ];
 }
@@ -361,7 +363,7 @@ function resident_get_by_surname(PDO $pdo, string $surname): array
 
 function resident_recent(PDO $pdo, int $limit = 6): array
 {
-    $sql = "SELECT r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.sex,
+    $sql = "SELECT r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.sex, r.photo,
                    r.created_at, TIMESTAMPDIFF(YEAR, r.birthdate, CURDATE()) AS age,
                    h.household_number, p.purok_name
             FROM residents r

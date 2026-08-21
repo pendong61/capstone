@@ -31,6 +31,10 @@ if ($mode === 'ancestors') {
     $tree = $engine->buildDescendantTree($rootId, 8);
 }
 
+if ($tree !== null) {
+    $tree = $engine->labelTree($tree, $residentId);
+}
+
 echo json_encode([
     'mode'    => $mode,
     'root_id' => $rootId,

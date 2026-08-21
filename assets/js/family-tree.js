@@ -1,12 +1,14 @@
 (function (global) {
     "use strict";
 
-    var NODE_WIDTH = 172;
-    var NODE_HEIGHT = 64;
-    var SPOUSE_GAP = 18;
-    var SIBLING_GAP = 26;
-    var LEVEL_HEIGHT = 132;
+    var NODE_WIDTH = 200;
+    var NODE_HEIGHT = 90;
+    var SPOUSE_GAP = 20;
+    var SIBLING_GAP = 28;
+    var LEVEL_HEIGHT = 168;
     var SVG_NS = "http://www.w3.org/2000/svg";
+    var defsLayer = null;
+    var clipCounter = 0;
 
     function createElement(name, attributes) {
         var element = document.createElementNS(SVG_NS, name);
@@ -75,8 +77,11 @@
     }
 
     function buildCard(person, x, y, options, extraClass) {
+        var isFocus = options.focusId && Number(options.focusId) === Number(person.id);
+        var classes = "tree-node-card " + (extraClass || "") + (isFocus ? " focus-card" : "");
+
         var group = createElement("g", {
-            "class": "tree-node-card " + (extraClass || ""),
+            "class": classes,
             "transform": "translate(" + x + "," + y + ")"
         });
 
@@ -105,38 +110,98 @@
             fill: accent
         }));
 
-        group.appendChild(createElement("circle", {
-            cx: 30,
-            cy: NODE_HEIGHT / 2,
-            r: 16,
-            fill: person.sex === "Male" ? "rgba(15,185,164,0.16)" : "rgba(239,95,125,0.16)"
-        }));
+        var avatarX = 32;
+        var avatarY = 34;
+        var avatarR = 19;
 
-        var initials = createElement("text", {
-            x: 30,
-            y: NODE_HEIGHT / 2 + 4,
-            "text-anchor": "middle",
-            "font-size": 11,
-            "font-weight": 700,
-            fill: accent
-        });
-        initials.textContent = person.initials;
-        group.appendChild(initials);
+        if (person.photo && defsLayer) {
+            clipCounter = clipCounter + 1;
+            var clipId = "treePhotoClip" + clipCounter;
+            var clip = createElement("clipPath", { id: clipId });
+            clip.appendChild(createElement("circle", { cx: avatarX, cy: avatarY, r: avatarR }));
+            defsLayer.appendChild(clip);
 
-        var name = createElement("text", { "class": "node-name", x: 54, y: 26 });
-        name.textContent = truncate(person.short_name || person.name, 17);
+            var image = createElement("image", {
+                x: avatarX - avatarR,
+                y: avatarY - avatarR,
+                width: avatarR * 2,
+                height: avatarR * 2,
+                preserveAspectRatio: "xMidYMid slice",
+                "clip-path": "url(#" + clipId + ")"
+            });
+            image.setAttributeNS("http://www.w3.org/1999/xlink", "href", person.photo);
+            image.setAttribute("href", person.photo);
+            group.appendChild(image);
+
+            group.appendChild(createElement("circle", {
+                cx: avatarX,
+                cy: avatarY,
+                r: avatarR,
+                fill: "none",
+                stroke: accent,
+                "stroke-width": 2
+            }));
+        } else {
+            group.appendChild(createElement("circle", {
+                cx: avatarX,
+                cy: avatarY,
+                r: avatarR,
+                fill: person.sex === "Male" ? "rgba(15,185,164,0.16)" : "rgba(239,95,125,0.16)"
+            }));
+
+            var initials = createElement("text", {
+                x: avatarX,
+                y: avatarY + 4,
+                "text-anchor": "middle",
+                "font-size": 12,
+                "font-weight": 700,
+                fill: accent
+            });
+            initials.textContent = person.initials;
+            group.appendChild(initials);
+        }
+
+        var name = createElement("text", { "class": "node-name", x: 60, y: 26 });
+        name.textContent = truncate(person.short_name || person.name, 18);
         group.appendChild(name);
 
-        var meta = createElement("text", { "class": "node-meta", x: 54, y: 42 });
+        var meta = createElement("text", { "class": "node-meta", x: 60, y: 41 });
         meta.textContent = person.sex.charAt(0) + " | " + person.age + " yrs";
         group.appendChild(meta);
 
-        var extra = createElement("text", { "class": "node-meta", x: 54, y: 55 });
+        var extra = createElement("text", { "class": "node-meta", x: 60, y: 54 });
         extra.textContent = person.household ? person.household : "Unassigned";
         group.appendChild(extra);
 
+        if (person.relation) {
+            var badgeFill = isFocus ? "rgba(15,185,164,0.18)" : "rgba(100,116,240,0.13)";
+            var badgeText = isFocus ? "#0a8f7f" : "#4453c7";
+
+            group.appendChild(createElement("rect", {
+                x: 8,
+                y: 64,
+                width: NODE_WIDTH - 16,
+                height: 19,
+                rx: 9,
+                ry: 9,
+                fill: badgeFill
+            }));
+
+            var relation = createElement("text", {
+                "class": "node-relation",
+                x: NODE_WIDTH / 2,
+                y: 77,
+                "text-anchor": "middle",
+                fill: badgeText
+            });
+            relation.textContent = truncate(person.relation, 26);
+            group.appendChild(relation);
+        }
+
         var title = createElement("title", {});
-        title.textContent = person.name + " | " + person.sex + " | " + person.age + " years old | " + (person.purok || "No purok");
+        title.textContent = person.name + " | " + person.sex + " | " + person.age + " years old"
+            + (person.relation ? " | " + person.relation : "")
+            + " | " + (person.purok || "No purok");
         group.appendChild(title);
 
         if (options.profileUrl) {
@@ -209,6 +274,9 @@
             height: "100%",
             viewBox: "0 0 " + Math.max(width, 600) + " " + Math.max(height, 400)
         });
+
+        defsLayer = createElement("defs", {});
+        svg.appendChild(defsLayer);
 
         var viewport = createElement("g", { id: "familyTreeViewport" });
         svg.appendChild(viewport);

@@ -136,7 +136,7 @@ include APP_ROOT . '/templates/header.php';
                 <tr>
                     <td>
                         <div class="person-cell">
-                            <div class="person-avatar <?= $resident['sex'] === 'Male' ? 'male' : 'female' ?>"><?= e(name_initials($resident)) ?></div>
+                            <?= avatar_html($resident) ?>
                             <div>
                                 <div class="name"><a href="<?= e(url('pages/residents/view.php?id=' . $resident['resident_id'])) ?>"><?= e(resident_listing_name($resident)) ?></a></div>
                                 <div class="meta"><?= e($resident['sex']) ?> | <?= e($resident['relation_to_head']) ?></div>

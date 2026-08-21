@@ -31,7 +31,13 @@ include APP_ROOT . '/templates/header.php';
 
 <div class="profile-hero">
     <div class="identity">
-        <div class="avatar"><?= e(name_initials($resident)) ?></div>
+        <div class="avatar<?= !empty($resident['photo']) ? ' has-photo' : '' ?>">
+            <?php if (!empty($resident['photo'])): ?>
+                <img src="<?= e(resident_photo_url($resident['photo'])) ?>" alt="<?= e(resident_full_name($resident)) ?>">
+            <?php else: ?>
+                <?= e(name_initials($resident)) ?>
+            <?php endif; ?>
+        </div>
         <div class="flex-grow-1">
             <h2><?= e(resident_full_name($resident)) ?></h2>
             <span>
@@ -173,7 +179,7 @@ include APP_ROOT . '/templates/header.php';
                 <?php endif; ?>
                 <?php foreach ($parents as $parent): ?>
                     <div class="relative-card">
-                        <div class="person-avatar <?= $parent['sex'] === 'Male' ? 'male' : 'female' ?>"><?= e(name_initials($parent)) ?></div>
+                        <?= avatar_html($parent) ?>
                         <div class="flex-grow-1">
                             <div class="name"><a href="<?= e(url('pages/residents/view.php?id=' . $parent['resident_id'])) ?>"><?= e(resident_full_name($parent)) ?></a></div>
                             <div class="meta"><?= $parent['sex'] === 'Male' ? 'Father' : 'Mother' ?> | <?= (int) $parent['age'] ?> years old</div>
@@ -187,7 +193,7 @@ include APP_ROOT . '/templates/header.php';
                 <?php endif; ?>
                 <?php foreach ($spouses as $spouse): ?>
                     <div class="relative-card">
-                        <div class="person-avatar <?= $spouse['sex'] === 'Male' ? 'male' : 'female' ?>"><?= e(name_initials($spouse)) ?></div>
+                        <?= avatar_html($spouse) ?>
                         <div class="flex-grow-1">
                             <div class="name"><a href="<?= e(url('pages/residents/view.php?id=' . $spouse['resident_id'])) ?>"><?= e(resident_full_name($spouse)) ?></a></div>
                             <div class="meta"><?= $spouse['sex'] === 'Male' ? 'Husband' : 'Wife' ?> | <?= (int) $spouse['age'] ?> years old</div>
@@ -201,7 +207,7 @@ include APP_ROOT . '/templates/header.php';
                 <?php endif; ?>
                 <?php foreach ($children as $child): ?>
                     <div class="relative-card">
-                        <div class="person-avatar <?= $child['sex'] === 'Male' ? 'male' : 'female' ?>"><?= e(name_initials($child)) ?></div>
+                        <?= avatar_html($child) ?>
                         <div class="flex-grow-1">
                             <div class="name"><a href="<?= e(url('pages/residents/view.php?id=' . $child['resident_id'])) ?>"><?= e(resident_full_name($child)) ?></a></div>
                             <div class="meta"><?= $child['sex'] === 'Male' ? 'Son' : 'Daughter' ?> | <?= (int) $child['age'] ?> years old</div>
@@ -224,7 +230,7 @@ include APP_ROOT . '/templates/header.php';
                 <?php endif; ?>
                 <?php foreach ($siblingSuggestions as $sibling): ?>
                     <div class="relative-card">
-                        <div class="person-avatar <?= $sibling['sex'] === 'Male' ? 'male' : 'female' ?>"><?= e(strtoupper(substr($sibling['name'], 0, 2))) ?></div>
+                        <?= avatar_html($sibling) ?>
                         <div class="flex-grow-1">
                             <div class="name"><a href="<?= e(url('pages/residents/view.php?id=' . $sibling['resident_id'])) ?>"><?= e($sibling['name']) ?></a></div>
                             <div class="meta"><?= e($sibling['type']) ?> | <?= (int) $sibling['age'] ?> years old | <?= (int) $sibling['shared_parents'] ?> shared parent(s)</div>
@@ -237,7 +243,7 @@ include APP_ROOT . '/templates/header.php';
                     <div class="form-section-title mt-4">Manually encoded siblings</div>
                     <?php foreach ($recordedSiblings as $sibling): ?>
                         <div class="relative-card">
-                            <div class="person-avatar <?= $sibling['sex'] === 'Male' ? 'male' : 'female' ?>"><?= e(name_initials($sibling)) ?></div>
+                            <?= avatar_html($sibling) ?>
                             <div class="flex-grow-1">
                                 <div class="name"><a href="<?= e(url('pages/residents/view.php?id=' . $sibling['resident_id'])) ?>"><?= e(resident_full_name($sibling)) ?></a></div>
                                 <div class="meta"><?= (int) $sibling['age'] ?> years old</div>

@@ -22,6 +22,17 @@ if (is_post()) {
     } else {
         $validation = validate_resident_input($pdo, $residentId);
         $errors = $validation['errors'];
+
+        $currentPhoto = $existing['photo'] ?? null;
+
+        if (post_checkbox('remove_photo') === 1) {
+            delete_resident_photo($currentPhoto);
+            $currentPhoto = null;
+        }
+
+        $upload = handle_photo_upload($_FILES['photo'] ?? [], $currentPhoto);
+        $errors = array_merge($errors, $upload['errors']);
+        $validation['data']['photo'] = $upload['photo'];
         $resident = merge_form_values($resident, $validation['data']);
         $resident['household_id'] = $validation['data']['household_id'] ?? 0;
 
@@ -66,7 +77,7 @@ include APP_ROOT . '/templates/header.php';
     </div>
 </div>
 
-<form method="post" data-guard>
+<form method="post" enctype="multipart/form-data" data-guard>
     <?= csrf_field() ?>
     <?php include __DIR__ . '/_form.php'; ?>
 </form>

@@ -2,7 +2,7 @@
 
 function family_tree_fetch_nodes(PDO $pdo): array
 {
-    $sql = "SELECT r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.sex,
+    $sql = "SELECT r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.sex, r.photo,
                    r.birthdate, r.civil_status, r.status, r.occupation, r.educational_attainment,
                    TIMESTAMPDIFF(YEAR, r.birthdate, CURDATE()) AS age,
                    r.household_id, h.household_number, h.family_name, p.purok_name

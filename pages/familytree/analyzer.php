@@ -78,11 +78,15 @@ include APP_ROOT . '/templates/header.php';
             <div class="col-lg-8">
                 <div class="small text-uppercase" style="letter-spacing: 0.14em; color: rgba(226,238,250,0.6);">Analysis result</div>
                 <div class="result-label"><?= e($result['label']) ?></div>
+                <?php if (!empty($result['filipino']) && $result['filipino'] !== $result['label']): ?>
+                    <div style="font-size: 1.05rem; color: rgba(226,238,250,0.85); font-weight: 600;"><?= e($result['filipino']) ?></div>
+                <?php endif; ?>
                 <p>
                     <strong><?= e(resident_full_name($firstPerson)) ?></strong> is the
                     <strong><?= e(strtolower($result['label'])) ?></strong> of
                     <strong><?= e(resident_full_name($secondPerson)) ?></strong>.
-                    Reverse relationship: <strong><?= e($reverseResult['label']) ?></strong>.
+                    Reverse relationship: <strong><?= e($reverseResult['label']) ?></strong>
+                    <?= !empty($reverseResult['filipino']) && $reverseResult['filipino'] !== $reverseResult['label'] ? '(' . e($reverseResult['filipino']) . ')' : '' ?>.
                 </p>
                 <p><?= e($result['explanation']) ?></p>
             </div>
@@ -135,7 +139,7 @@ include APP_ROOT . '/templates/header.php';
                 <div class="panel-body">
                     <?php foreach ([$firstPerson, $secondPerson] as $person): ?>
                         <div class="relative-card">
-                            <div class="person-avatar <?= $person['sex'] === 'Male' ? 'male' : 'female' ?>"><?= e(name_initials($person)) ?></div>
+                            <?= avatar_html($person) ?>
                             <div class="flex-grow-1">
                                 <div class="name"><a href="<?= e(url('pages/residents/view.php?id=' . $person['resident_id'])) ?>"><?= e(resident_full_name($person)) ?></a></div>
                                 <div class="meta"><?= e($person['sex']) ?> | <?= (int) $person['age'] ?> years old | <?= e($person['household_number'] ?: 'Unassigned') ?></div>

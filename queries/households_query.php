@@ -173,7 +173,7 @@ function household_delete(PDO $pdo, int $householdId): bool
 
 function household_get_members(PDO $pdo, int $householdId): array
 {
-    $sql = "SELECT resident_id, first_name, middle_name, last_name, suffix, relation_to_head,
+    $sql = "SELECT resident_id, first_name, middle_name, last_name, suffix, photo, relation_to_head,
                    relation_other_detail, sex, birthdate, civil_status, educational_attainment,
                    occupation, employment_status, school_name, youth_classification, status
             FROM residents

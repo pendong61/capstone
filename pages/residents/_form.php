@@ -256,6 +256,37 @@ if (!defined('APP_NAME')) {
         <div class="panel">
             <div class="panel-header">
                 <div>
+                    <h3>Resident Photo</h3>
+                    <p>Shown on the profile and inside the family tree diagram.</p>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="photo-field">
+                    <div class="photo-preview" id="photoPreview">
+                        <?php if (!empty($resident['photo'])): ?>
+                            <img src="<?= e(resident_photo_url($resident['photo'])) ?>" alt="Resident photo">
+                        <?php else: ?>
+                            <span><?= e(name_initials($resident)) ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="flex-grow-1">
+                        <label class="form-label" for="photo">Upload photo</label>
+                        <input type="file" class="form-control" id="photo" name="photo" accept="image/jpeg,image/png,image/gif,image/webp">
+                        <div class="form-text">JPG, PNG, GIF, or WEBP. Maximum size is <?= (int) (MAX_PHOTO_SIZE / 1048576) ?> MB.</div>
+                        <?php if (!empty($resident['photo'])): ?>
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" id="remove_photo" name="remove_photo" value="1">
+                                <label class="form-check-label" for="remove_photo">Remove the current photo</label>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div>
                     <h3>Duplicate Detection</h3>
                     <p>The registry is checked while the name and birthdate are typed.</p>
                 </div>

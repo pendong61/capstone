@@ -19,6 +19,17 @@ define('BASE_URL', rtrim($basePath, '/') . '/');
 
 date_default_timezone_set('Asia/Manila');
 
+define('PHOTO_UPLOAD_DIR', APP_ROOT . '/uploads/residents');
+define('PHOTO_UPLOAD_PATH', 'uploads/residents/');
+define('MAX_PHOTO_SIZE', 2097152);
+
+const ALLOWED_PHOTO_TYPES = [
+    IMAGETYPE_JPEG => 'jpg',
+    IMAGETYPE_PNG  => 'png',
+    IMAGETYPE_GIF  => 'gif',
+    IMAGETYPE_WEBP => 'webp',
+];
+
 const SEX_OPTIONS = ['Male', 'Female'];
 
 const CIVIL_STATUS_OPTIONS = ['Single', 'Married', 'Widow/er', 'Separated'];

@@ -33,6 +33,8 @@ tree renderer. Designed for **XAMPP + phpMyAdmin**.
 - Full resident encoding: name, suffix, sex, birthdate, birthplace, civil status, contact, religion,
   ethnicity, educational attainment, school, occupation, work status, youth classification, income,
   and sector membership (voter, PWD, solo parent, 4Ps).
+- Resident photo upload (JPG, PNG, GIF, WEBP up to 2 MB) shown on the profile, the resident list,
+  the household roster, and inside the family tree diagram.
 - Household registration with household number, family name, purok, provincial address, ethnicity,
   religion, family monthly income, length of stay, house ownership, water source, and toilet facility.
 - Duplicate prevention on three levels: a database unique key, a server-side validation rule, and a
@@ -47,6 +49,9 @@ tree renderer. Designed for **XAMPP + phpMyAdmin**.
 - A recursive depth-first traversal expands the descendants, attaching spouses at the couple level.
 - Visited nodes are marked, so a circular record can never cause an infinite loop.
 - Three views: whole clan tree, descendants only, and ancestors only.
+- Every card carries the Filipino kinship label of that person relative to the selected resident:
+  Ama, Ina, Kapatid, Anak, Asawa, Lolo, Lola, Tiyo, Tiya, Pinsan, Apo, Biyenan, Manugang, Bayaw,
+  and Hipag. The selected resident is highlighted and labelled *Piniling residente*.
 - The diagram is drawn as a scalable vector graphic with drag-to-pan, scroll-to-zoom, zoom buttons,
   and clickable cards that open the resident profile.
 
@@ -97,7 +102,8 @@ capstone/
 │
 ├── database/
 │   ├── schema.sql                  Database, tables, indexes, default users, default puroks
-│   └── seed.sql                    Sample residents, households, and relationships for testing
+│   ├── seed.sql                    Sample residents, households, and relationships for testing
+│   └── migration_add_photo.sql     Adds the photo column to an existing database
 │
 ├── includes/
 │   ├── bootstrap.php               Single entry point that loads config, queries, and libraries
@@ -107,6 +113,7 @@ capstone/
 │   ├── family_tree.php             FamilyTreeEngine class (graph, recursion, kinship naming)
 │   ├── relationship_analysis.php   Validation engine and relationship rule checker
 │   ├── audit.php                   Audit trail writer
+│   ├── upload.php                  Resident photo upload and deletion
 │   └── backup.php                  SQL dump generator
 │
 ├── queries/                        One query file per table, no SQL anywhere else
@@ -163,6 +170,9 @@ capstone/
 │   ├── family_tree.php             Family tree data as JSON
 │   ├── resident_search.php         Quick resident lookup as JSON
 │   └── statistics.php              Demographic statistics as JSON
+│
+├── uploads/
+│   └── residents/                  Uploaded resident photos (ignored by Git)
 │
 └── assets/
     ├── css/style.css               Complete custom design system
@@ -287,6 +297,9 @@ feature during a defense.
 | Great-grandparent | Analyzer, **Datu Usman** and **Yusuf** | `Great-Grandfather` |
 | Relative by marriage | Analyzer, **Farida** and **Jamal** | `Sister-in-law` |
 | Ancestry view | Family Tree, **Ahmad Mampen**, **Ancestors only** | Ahmad, both parents, and all four grandparents |
+| Kinship labels | Family Tree, **Ahmad Mampen**, **Whole clan tree** | Every card shows its relation to Ahmad: Lolo, Lola, Ama, Ina, Kapatid, Tiyo, Tiya, Pinsang buo, Anak, Asawa |
+| Relative by marriage | Analyzer, **Abdullah Mampen** and **Jehan Mampen** | `Father-in-law` / `Biyenan (lalaki)` |
+| Resident photo | Residents, edit any resident, upload a photo | The photo appears on the profile, the list, and inside the family tree card |
 | Relationship tracing | Search, *Search by relationship of* **Ahmad Mampen** | Every traced relative with a computed kinship label |
 | Duplicate blocking | Register a resident named **Ahmad Mampen** born **2000-01-25** | The live checker and the server both reject the entry |
 | Age rule | Relationship, make **Omar Mampen** the parent of **Datu Usman** | Rejected because the parent must be older than the child |
@@ -304,7 +317,7 @@ feature during a defense.
 | `users` | System accounts and roles | `user_id`, `username`, `password_hash`, `role`, `status` |
 | `puroks` | Puroks and sitios of the barangay | `purok_id`, `purok_name`, `sitio` |
 | `households` | Family units from the registry form | `household_id`, `household_number`, `family_name`, `purok_id`, `monthly_income` |
-| `residents` | Individual resident profiles | `resident_id`, `household_id`, names, `sex`, `birthdate`, `civil_status`, `educational_attainment`, `employment_status` |
+| `residents` | Individual resident profiles | `resident_id`, `household_id`, names, `sex`, `birthdate`, `civil_status`, `educational_attainment`, `employment_status`, `photo` |
 | `relationships` | Family links that build the tree | `person_id`, `relative_id`, `relationship_type` (`Parent`, `Spouse`, `Sibling`) |
 | `audit_logs` | Activity trail | `user_id`, `module`, `action`, `description`, `ip_address` |
 | `system_settings` | Barangay profile for report headers | `setting_key`, `setting_value` |
@@ -344,7 +357,27 @@ relationship rows; deleting a household or a purok only unassigns the records th
 
 ---
 
-## 8. Troubleshooting
+## 8. Updating an Existing Installation
+
+If the database was created before the photo feature was added, run the migration once in phpMyAdmin:
+
+1. Open the **capstone** database
+2. Click the **SQL** tab
+3. Paste and run:
+
+```sql
+ALTER TABLE `residents` ADD COLUMN `photo` VARCHAR(255) DEFAULT NULL AFTER `remarks`;
+```
+
+The same statement is stored in `database/migration_add_photo.sql`. A fresh import of `schema.sql`
+already contains the column, so the migration is only needed for an existing database.
+
+Uploaded photos are stored in `uploads/residents/` and are excluded from Git through `.gitignore`,
+because resident photographs are personal data that should not be published in a public repository.
+
+---
+
+## 9. Troubleshooting
 
 | Problem | Solution |
 |---------|----------|
@@ -354,3 +387,5 @@ relationship rows; deleting a household or a purok only unassigns the records th
 | *Security token mismatch* | The session expired. Sign in again and resubmit the form. |
 | Family tree is empty | Encode at least one `Parent` or `Spouse` relationship for that resident. |
 | Cannot delete a record | Only the Administrator role can delete records. |
+| *Unknown column 'photo'* | Run the migration in section 8. |
+| Photo does not upload | Check that `uploads/residents` exists and is writable, and that the file is under 2 MB. |

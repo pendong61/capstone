@@ -107,7 +107,7 @@ function relationship_count_filtered(PDO $pdo, array $filters): int
 
 function relationship_get_parents(PDO $pdo, int $residentId): array
 {
-    $sql = "SELECT r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.sex, r.birthdate,
+    $sql = "SELECT r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.sex, r.photo, r.birthdate,
                    TIMESTAMPDIFF(YEAR, r.birthdate, CURDATE()) AS age, rel.relationship_id
             FROM relationships rel
             INNER JOIN residents r ON r.resident_id = rel.person_id
@@ -120,7 +120,7 @@ function relationship_get_parents(PDO $pdo, int $residentId): array
 
 function relationship_get_children(PDO $pdo, int $residentId): array
 {
-    $sql = "SELECT r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.sex, r.birthdate,
+    $sql = "SELECT r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.sex, r.photo, r.birthdate,
                    TIMESTAMPDIFF(YEAR, r.birthdate, CURDATE()) AS age, rel.relationship_id
             FROM relationships rel
             INNER JOIN residents r ON r.resident_id = rel.relative_id
@@ -133,13 +133,13 @@ function relationship_get_children(PDO $pdo, int $residentId): array
 
 function relationship_get_spouses(PDO $pdo, int $residentId): array
 {
-    $sql = "SELECT r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.sex, r.birthdate,
+    $sql = "SELECT r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.sex, r.photo, r.birthdate,
                    TIMESTAMPDIFF(YEAR, r.birthdate, CURDATE()) AS age, rel.relationship_id, rel.notes
             FROM relationships rel
             INNER JOIN residents r ON r.resident_id = rel.relative_id
             WHERE rel.person_id = :person_id AND rel.relationship_type = 'Spouse'
             UNION
-            SELECT r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.sex, r.birthdate,
+            SELECT r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.sex, r.photo, r.birthdate,
                    TIMESTAMPDIFF(YEAR, r.birthdate, CURDATE()) AS age, rel.relationship_id, rel.notes
             FROM relationships rel
             INNER JOIN residents r ON r.resident_id = rel.person_id
@@ -151,13 +151,13 @@ function relationship_get_spouses(PDO $pdo, int $residentId): array
 
 function relationship_get_recorded_siblings(PDO $pdo, int $residentId): array
 {
-    $sql = "SELECT r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.sex, r.birthdate,
+    $sql = "SELECT r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.sex, r.photo, r.birthdate,
                    TIMESTAMPDIFF(YEAR, r.birthdate, CURDATE()) AS age, rel.relationship_id
             FROM relationships rel
             INNER JOIN residents r ON r.resident_id = rel.relative_id
             WHERE rel.person_id = :person_id AND rel.relationship_type = 'Sibling'
             UNION
-            SELECT r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.sex, r.birthdate,
+            SELECT r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.sex, r.photo, r.birthdate,
                    TIMESTAMPDIFF(YEAR, r.birthdate, CURDATE()) AS age, rel.relationship_id
             FROM relationships rel
             INNER JOIN residents r ON r.resident_id = rel.person_id
@@ -169,7 +169,7 @@ function relationship_get_recorded_siblings(PDO $pdo, int $residentId): array
 
 function relationship_get_derived_siblings(PDO $pdo, int $residentId): array
 {
-    $sql = "SELECT DISTINCT r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.sex,
+    $sql = "SELECT DISTINCT r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.sex, r.photo,
                    r.birthdate, TIMESTAMPDIFF(YEAR, r.birthdate, CURDATE()) AS age,
                    COUNT(DISTINCT own.person_id) AS shared_parents
             FROM relationships own
@@ -180,7 +180,7 @@ function relationship_get_derived_siblings(PDO $pdo, int $residentId): array
             WHERE own.relative_id = :resident_id
               AND own.relationship_type = 'Parent'
               AND other.relative_id <> :exclude_id
-            GROUP BY r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.sex, r.birthdate
+            GROUP BY r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.sex, r.photo, r.birthdate
             ORDER BY r.birthdate ASC";
     $statement = $pdo->prepare($sql);
     $statement->execute([':resident_id' => $residentId, ':exclude_id' => $residentId]);

@@ -324,6 +324,7 @@ class FamilyTreeEngine
             'name'        => resident_full_name($person),
             'short_name'  => trim(($person['first_name'] ?? '') . ' ' . ($person['last_name'] ?? '')),
             'initials'    => name_initials($person),
+            'photo'       => resident_photo_url($person['photo'] ?? null),
             'sex'         => $person['sex'],
             'birthdate'   => $person['birthdate'],
             'age'         => (int) ($person['age'] ?? calculate_age($person['birthdate'])),
@@ -333,9 +334,38 @@ class FamilyTreeEngine
             'household'   => $person['household_number'] ?? '',
             'purok'       => $person['purok_name'] ?? '',
             'generation'  => $depth,
+            'relation'    => '',
             'spouses'     => [],
             'children'    => [],
         ];
+    }
+
+    public function labelTree(array $node, int $focusId): array
+    {
+        $node['relation'] = $this->relationLabel((int) $node['id'], $focusId);
+
+        foreach (($node['spouses'] ?? []) as $index => $spouse) {
+            $node['spouses'][$index]['relation'] = $this->relationLabel((int) $spouse['id'], $focusId);
+        }
+
+        foreach (['children', 'parents'] as $branch) {
+            foreach (($node[$branch] ?? []) as $index => $child) {
+                $node[$branch][$index] = $this->labelTree($child, $focusId);
+            }
+        }
+
+        return $node;
+    }
+
+    public function relationLabel(int $personId, int $focusId): string
+    {
+        if ($personId === $focusId) {
+            return 'Piniling residente';
+        }
+
+        $description = $this->describeRelationship($personId, $focusId);
+
+        return $description['filipino'] !== '' ? $description['filipino'] : $description['label'];
     }
 
     public function describeRelationship(int $fromId, int $toId): array
@@ -358,29 +388,68 @@ class FamilyTreeEngine
             return $blood;
         }
 
+        $male = $this->nodes[$fromId]['sex'] === 'Male';
+
         foreach ($this->spouseIds($fromId) as $spouseId) {
             $spouseRelation = $this->bloodRelationship($spouseId, $toId);
-            if ($spouseRelation !== null) {
-                $label = $this->inLawLabel($spouseRelation['label'], $this->nodes[$fromId]['sex']);
-                return $this->result(
-                    $label,
-                    'affinal',
-                    $spouseRelation['degree'] + 1,
-                    'Related by marriage through ' . resident_full_name($this->nodes[$spouseId]) . '.'
-                );
+            if ($spouseRelation === null) {
+                continue;
             }
+
+            $up = $spouseRelation['up'];
+            $down = $spouseRelation['down'];
+
+            if ($up === 1 && $down === 0) {
+                $label = $male ? 'Son-in-law' : 'Daughter-in-law';
+            } elseif ($up === 0 && $down === 1) {
+                $label = $male ? 'Step-Father' : 'Step-Mother';
+            } elseif ($up === 1 && $down === 1) {
+                $label = $male ? 'Brother-in-law' : 'Sister-in-law';
+            } elseif ($up === 1 && $down >= 2) {
+                $label = $male ? 'Uncle' : 'Aunt';
+            } elseif ($up >= 2 && $down === 1) {
+                $label = $male ? 'Nephew' : 'Niece';
+            } else {
+                $label = 'Relative by marriage';
+            }
+
+            return $this->result(
+                $label,
+                'affinal',
+                $spouseRelation['degree'] + 1,
+                'Related by marriage through ' . resident_full_name($this->nodes[$spouseId]) . '.'
+            );
         }
 
         foreach ($this->spouseIds($toId) as $spouseId) {
             $spouseRelation = $this->bloodRelationship($fromId, $spouseId);
-            if ($spouseRelation !== null) {
-                return $this->result(
-                    $spouseRelation['label'] . '-in-law',
-                    'affinal',
-                    $spouseRelation['degree'] + 1,
-                    'Related by marriage through ' . resident_full_name($this->nodes[$spouseId]) . '.'
-                );
+            if ($spouseRelation === null) {
+                continue;
             }
+
+            $up = $spouseRelation['up'];
+            $down = $spouseRelation['down'];
+
+            if ($up === 0 && $down === 1) {
+                $label = $male ? 'Father-in-law' : 'Mother-in-law';
+            } elseif ($up === 1 && $down === 0) {
+                $label = $male ? 'Step-Son' : 'Step-Daughter';
+            } elseif ($up === 1 && $down === 1) {
+                $label = $male ? 'Brother-in-law' : 'Sister-in-law';
+            } elseif ($up === 0 && $down >= 2) {
+                $label = $male ? 'Grandfather' : 'Grandmother';
+            } elseif ($up === 1 && $down >= 2) {
+                $label = $male ? 'Uncle' : 'Aunt';
+            } else {
+                $label = 'Relative by marriage';
+            }
+
+            return $this->result(
+                $label,
+                'affinal',
+                $spouseRelation['degree'] + 1,
+                'Related by marriage through ' . resident_full_name($this->nodes[$spouseId]) . '.'
+            );
         }
 
         $path = $this->shortestPath($fromId, $toId);
@@ -425,7 +494,11 @@ class FamilyTreeEngine
         $sex = $this->nodes[$fromId]['sex'];
         $label = $this->kinshipLabel($bestDistanceFrom, $bestDistanceTo, $sex);
 
-        return $this->result($label, 'consanguine', $bestTotal, 'Blood relationship traced through a common ancestor.');
+        $relation = $this->result($label, 'consanguine', $bestTotal, 'Blood relationship traced through a common ancestor.');
+        $relation['up'] = $bestDistanceFrom;
+        $relation['down'] = $bestDistanceTo;
+
+        return $relation;
     }
 
     private function kinshipLabel(int $up, int $down, string $sex): string
@@ -455,12 +528,12 @@ class FamilyTreeEngine
         }
 
         if ($up === 1) {
-            $prefix = $down > 2 ? str_repeat('Grand-', $down - 2) : '';
+            $prefix = $down > 2 ? 'Grand-' : '';
             return $prefix . ($male ? 'Uncle' : 'Aunt');
         }
 
         if ($down === 1) {
-            $prefix = $up > 2 ? str_repeat('Grand-', $up - 2) : '';
+            $prefix = $up > 2 ? 'Grand-' : '';
             return $prefix . ($male ? 'Nephew' : 'Niece');
         }
 
@@ -481,18 +554,6 @@ class FamilyTreeEngine
         }
 
         return $label;
-    }
-
-    private function inLawLabel(string $baseLabel, string $sex): string
-    {
-        $male = $sex === 'Male';
-
-        return match ($baseLabel) {
-            'Father', 'Mother' => $male ? 'Step-Father' : 'Step-Mother',
-            'Brother', 'Sister' => $male ? 'Brother-in-law' : 'Sister-in-law',
-            'Son', 'Daughter' => $male ? 'Step-Father' : 'Step-Mother',
-            default => $baseLabel . ' by marriage',
-        };
     }
 
     public function shortestPath(int $fromId, int $toId): ?array
@@ -569,14 +630,92 @@ class FamilyTreeEngine
         return $steps;
     }
 
-    private function result(string $label, string $category, int $degree, string $explanation): array
+    private function result(string $label, string $category, int $degree, string $explanation, string $filipino = ''): array
     {
         return [
             'label'       => $label,
+            'filipino'    => $filipino !== '' ? $filipino : self::translateKinship($label),
             'category'    => $category,
             'degree'      => $degree,
             'explanation' => $explanation,
         ];
+    }
+
+    public static function translateKinship(string $label): string
+    {
+        $map = [
+            'Same person'                  => 'Iisang tao',
+            'Unknown'                      => 'Hindi matukoy',
+            'No traceable relationship'    => 'Walang matunton na ugnayan',
+            'Extended relative'            => 'Malayong kamag-anak',
+            'Husband'                      => 'Asawa (lalaki)',
+            'Wife'                         => 'Asawa (babae)',
+            'Father'                       => 'Ama',
+            'Mother'                       => 'Ina',
+            'Son'                          => 'Anak (lalaki)',
+            'Daughter'                     => 'Anak (babae)',
+            'Brother'                      => 'Kapatid (lalaki)',
+            'Sister'                       => 'Kapatid (babae)',
+            'Grandfather'                  => 'Lolo',
+            'Grandmother'                  => 'Lola',
+            'Grandson'                     => 'Apo (lalaki)',
+            'Granddaughter'                => 'Apo (babae)',
+            'Great-Grandfather'            => 'Lolo sa tuhod',
+            'Great-Grandmother'            => 'Lola sa tuhod',
+            'Great-Grandson'               => 'Apo sa tuhod (lalaki)',
+            'Great-Granddaughter'          => 'Apo sa tuhod (babae)',
+            'Uncle'                        => 'Tiyo',
+            'Aunt'                         => 'Tiya',
+            'Nephew'                       => 'Pamangkin (lalaki)',
+            'Niece'                        => 'Pamangkin (babae)',
+            'Grand-Uncle'                  => 'Tiyo sa tuhod',
+            'Grand-Aunt'                   => 'Tiya sa tuhod',
+            'Grand-Nephew'                 => 'Pamangkin sa tuhod (lalaki)',
+            'Grand-Niece'                  => 'Pamangkin sa tuhod (babae)',
+            'Father-in-law'                => 'Biyenan (lalaki)',
+            'Mother-in-law'                => 'Biyenan (babae)',
+            'Son-in-law'                   => 'Manugang (lalaki)',
+            'Daughter-in-law'              => 'Manugang (babae)',
+            'Brother-in-law'               => 'Bayaw',
+            'Sister-in-law'                => 'Hipag',
+            'Step-Father'                  => 'Ama-amahan',
+            'Step-Mother'                  => 'Ina-inahan',
+            'Step-Son'                     => 'Anak-anakan (lalaki)',
+            'Step-Daughter'                => 'Anak-anakan (babae)',
+            'First Cousin'                 => 'Pinsang buo',
+            'Second Cousin'                => 'Pinsang pangalawa',
+            'Third Cousin'                 => 'Pinsang pangatlo',
+            'Fourth Cousin'                => 'Pinsang pang-apat',
+            'Relative by marriage'         => 'Kamag-anak sa asawa',
+        ];
+
+        if (isset($map[$label])) {
+            return $map[$label];
+        }
+
+        if (strpos($label, 'Cousin') !== false) {
+            return 'Pinsan';
+        }
+        if (strpos($label, 'Grandfather') !== false) {
+            return 'Ninuno (lalaki)';
+        }
+        if (strpos($label, 'Grandmother') !== false) {
+            return 'Ninuno (babae)';
+        }
+        if (strpos($label, 'Grandson') !== false || strpos($label, 'Granddaughter') !== false) {
+            return 'Apo sa tuhod';
+        }
+        if (strpos($label, 'Uncle') !== false) {
+            return 'Tiyo sa tuhod';
+        }
+        if (strpos($label, 'Aunt') !== false) {
+            return 'Tiya sa tuhod';
+        }
+        if (strpos($label, 'Nephew') !== false || strpos($label, 'Niece') !== false) {
+            return 'Pamangkin sa tuhod';
+        }
+
+        return $label;
     }
 
     public function statistics(): array

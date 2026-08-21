@@ -18,6 +18,7 @@ if ($resident === null) {
 }
 
 try {
+    delete_resident_photo($resident['photo'] ?? null);
     resident_delete($pdo, $residentId);
     audit_log($pdo, 'Residents', 'Delete', 'Deleted the record of ' . resident_full_name($resident) . ' with record ID ' . $residentId . '.');
     set_flash('success', 'The resident record and its family links were deleted.');

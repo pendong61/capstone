@@ -93,7 +93,7 @@ include APP_ROOT . '/templates/header.php';
                         <tr>
                             <td>
                                 <div class="person-cell">
-                                    <div class="person-avatar <?= $member['sex'] === 'Male' ? 'male' : 'female' ?>"><?= e(name_initials($member)) ?></div>
+                                    <?= avatar_html($member) ?>
                                     <div>
                                         <div class="name"><a href="<?= e(url('pages/residents/view.php?id=' . $member['resident_id'])) ?>"><?= e(resident_full_name($member)) ?></a></div>
                                         <div class="meta"><?= e($member['status']) ?></div>

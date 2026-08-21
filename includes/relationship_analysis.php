@@ -422,6 +422,7 @@ function analysis_suggest_siblings(FamilyTreeEngine $engine, int $residentId): a
             'resident_id'    => $siblingId,
             'name'           => resident_full_name($sibling),
             'sex'            => $sibling['sex'],
+            'photo'          => $sibling['photo'] ?? null,
             'age'            => (int) $sibling['age'],
             'shared_parents' => count($shared),
             'type'           => count($shared) >= 2 ? 'Full Sibling' : 'Half Sibling',

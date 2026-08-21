@@ -17,6 +17,7 @@ require_once __DIR__ . '/../queries/settings_query.php';
 require_once __DIR__ . '/audit.php';
 require_once __DIR__ . '/validation.php';
 require_once __DIR__ . '/backup.php';
+require_once __DIR__ . '/upload.php';
 require_once __DIR__ . '/family_tree.php';
 require_once __DIR__ . '/relationship_analysis.php';
 require_once __DIR__ . '/auth.php';
