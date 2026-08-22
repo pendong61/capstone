@@ -53,6 +53,7 @@ include APP_ROOT . '/templates/header.php';
         <div class="d-flex flex-wrap gap-2 no-print">
             <a class="btn btn-primary btn-sm" href="<?= e(url('pages/residents/add.php?household_id=' . $householdId)) ?>">Add member</a>
             <a class="btn btn-outline-line btn-sm" href="<?= e(url('pages/households/edit.php?id=' . $householdId)) ?>">Edit household</a>
+            <a class="btn btn-outline-line btn-sm" href="<?= e(url('pages/reports/registry_form.php?household_id=' . $householdId)) ?>" target="_blank">Registry form</a>
             <?php if ($headMember !== null): ?>
                 <a class="btn btn-outline-line btn-sm" href="<?= e(url('pages/familytree/index.php?resident_id=' . $headMember['resident_id'])) ?>">Family tree</a>
             <?php endif; ?>

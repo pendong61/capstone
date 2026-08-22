@@ -4,6 +4,8 @@ if (!defined('APP_NAME')) {
 }
 $navigationUser = auth_user();
 $script = $_SERVER['SCRIPT_NAME'] ?? '';
+$sidebarBarangay = settings_get($pdo, 'barangay_name', 'Barangay');
+$sidebarLogo = barangay_logo_url();
 
 function nav_state(string $needle): string
 {
@@ -12,10 +14,14 @@ function nav_state(string $needle): string
 ?>
 <aside class="app-sidebar" id="appSidebar">
     <div class="sidebar-brand">
-        <div class="mark">BDPS</div>
+        <?php if ($sidebarLogo !== ''): ?>
+            <img class="mark mark-image" src="<?= e($sidebarLogo) ?>" alt="<?= e($sidebarBarangay) ?> seal">
+        <?php else: ?>
+            <div class="mark">BDPS</div>
+        <?php endif; ?>
         <div>
             <h1>Barangay Profiling</h1>
-            <span>Datu Usman Mampen</span>
+            <span><?= e(str_replace('Barangay ', '', $sidebarBarangay)) ?></span>
         </div>
     </div>
 
@@ -38,6 +44,8 @@ function nav_state(string $needle): string
     <a class="sidebar-link <?= nav_state('/reports/index.php') ?>" href="<?= e(url('pages/reports/index.php')) ?>">Statistical Reports</a>
     <a class="sidebar-link <?= nav_state('/reports/education.php') ?>" href="<?= e(url('pages/reports/education.php')) ?>">Education and Work</a>
     <a class="sidebar-link <?= nav_state('/reports/masterlist.php') ?>" href="<?= e(url('pages/reports/masterlist.php')) ?>">Master List</a>
+    <a class="sidebar-link <?= nav_state('/registry_form.php') ?>" href="<?= e(url('pages/reports/registry_form.php')) ?>">Household Registry Form</a>
+    <a class="sidebar-link <?= nav_state('/resident_form.php') ?>" href="<?= e(url('pages/reports/resident_form.php')) ?>">Resident Registration Form</a>
 
     <?php if (auth_is_admin()): ?>
         <div class="nav-section-label">Administration</div>

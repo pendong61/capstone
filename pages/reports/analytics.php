@@ -142,7 +142,7 @@ include APP_ROOT . '/templates/header.php';
         <div class="col-md-6 col-xl-3">
             <div class="stat-tile <?= ['', 'tone-indigo', 'tone-amber', 'tone-rose'][$index % 4] ?>" style="height: 100%;">
                 <div class="label"><?= e($insight['title']) ?></div>
-                <div class="value" style="font-size: 1.25rem; line-height: 1.3; padding-top: 8px;"><?= e($insight['value']) ?></div>
+                <div class="value value-text"><?= e($insight['value']) ?></div>
                 <div class="caption"><?= e($insight['detail']) ?></div>
             </div>
         </div>

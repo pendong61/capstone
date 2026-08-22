@@ -153,6 +153,7 @@ include APP_ROOT . '/templates/header.php';
                     <td class="text-end">
                         <div class="d-flex gap-1 justify-content-end">
                             <a class="btn btn-outline-line btn-sm" href="<?= e(url('pages/familytree/index.php?resident_id=' . $resident['resident_id'])) ?>">Tree</a>
+                            <a class="btn btn-outline-line btn-sm" href="<?= e(url('pages/reports/resident_form.php?id=' . $resident['resident_id'])) ?>" target="_blank">Form</a>
                             <a class="btn btn-outline-line btn-sm" href="<?= e(url('pages/residents/edit.php?id=' . $resident['resident_id'])) ?>">Edit</a>
                             <?php if (auth_is_admin()): ?>
                                 <a class="btn btn-danger-soft btn-sm"

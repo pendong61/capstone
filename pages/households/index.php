@@ -90,6 +90,7 @@ include APP_ROOT . '/templates/header.php';
                     <td><?= e($household['house_ownership']) ?></td>
                     <td class="text-end">
                         <div class="d-flex gap-1 justify-content-end">
+                            <a class="btn btn-outline-line btn-sm" href="<?= e(url('pages/reports/registry_form.php?household_id=' . $household['household_id'])) ?>" target="_blank">Form</a>
                             <a class="btn btn-outline-line btn-sm" href="<?= e(url('pages/residents/add.php?household_id=' . $household['household_id'])) ?>">Add member</a>
                             <a class="btn btn-outline-line btn-sm" href="<?= e(url('pages/households/edit.php?id=' . $household['household_id'])) ?>">Edit</a>
                             <?php if (auth_is_admin()): ?>

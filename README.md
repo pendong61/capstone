@@ -2,9 +2,9 @@
 
 ### with Automated Family Tree Generation and Relationship Analysis
 
-A capstone-level web application for **Barangay Datu Usman Mampen, Cotabato City**. It digitizes the
-*Registry of Barangay Inhabitants* form, links every resident to a household, and automatically builds
-family trees from the encoded relationships. It also validates the logic of those relationships, traces
+A capstone-level web application for **Barangay Guiday T. Biruar, Parang, Maguindanao del Norte**. It
+digitizes the *Registry of Barangay Inhabitants* form, links every resident to a household, and
+automatically builds family trees from the encoded relationships. It also validates the logic of those relationships, traces
 the kinship between any two residents, and produces live demographic statistics and charts.
 
 Built with **PHP 8 (PDO)**, **MySQL/MariaDB**, **Bootstrap 5**, **Chart.js**, and a custom SVG family
@@ -80,6 +80,9 @@ tree renderer. Designed for **XAMPP + phpMyAdmin**.
 **System administration**
 - Two roles: Administrator (full access, including delete and maintenance) and Encoder
   (registration, analysis, and reports only).
+- Barangay profile settings and the two branding images (the background photograph and the official
+  seal of the sign in page) are uploaded from Maintenance; the system renames and stores the files,
+  so the file name on the encoder computer does not matter.
 - Session handling with a 30-minute inactivity timeout, CSRF tokens on every form and delete link,
   and bcrypt password hashing.
 - Audit trail of every create, update, delete, login, export, and backup action.
@@ -157,7 +160,9 @@ capstone/
 │   │   ├── index.php               Statistical reports
 │   │   ├── education.php           Education and employment report
 │   │   ├── analytics.php           Comprehensive data analysis
-│   │   └── masterlist.php          Printable master list and CSV export
+│   │   ├── masterlist.php          Printable master list and CSV export
+│   │   ├── registry_form.php       Printable Registry of Barangay Inhabitants (per household)
+│   │   └── resident_form.php       Printable resident registration form (per resident)
 │   ├── users/
 │   │   ├── index.php   add.php   edit.php   delete.php   _form.php
 │   └── system/
@@ -247,68 +252,55 @@ Change both passwords from **User Accounts** after the first sign in.
 
 ## 4. Sample Data for Testing the Family Tree Automation
 
-`database/seed.sql` loads **6 households, 20 residents, and 32 relationship records** that form a
-four-generation clan spanning several households. This is enough to demonstrate every automated
-feature during a defense.
+`database/seed.sql` loads **70 households and 278 residents** spread evenly across the seven puroks
+of the barangay, with **407 encoded relationships**. Every purok carries exactly ten households.
 
-### Households
+The data is **fictitious**. The names, birthdates, and household details were generated for testing
+and do not belong to real residents. Replace them with the actual registry once encoding begins.
 
-| Household | Family | Purok |
-|-----------|--------|-------|
-| HH-2026-0001 | Mampen (elders) | Purok Titayan |
-| HH-2026-0002 | Mampen (Abdullah) | Purok Titayan |
-| HH-2026-0003 | Guiama | Purok Masagana |
-| HH-2026-0004 | Sultan | Purok Maharlika |
-| HH-2026-0005 | Mampen (Ahmad) | Purok Bagong Pag-asa |
-| HH-2026-0006 | Kadil | Purok Masagana |
+### Puroks
 
-### Residents
+| Purok | Households | Residents |
+|-------|-----------|-----------|
+| Purok Malingaw | 10 | about 40 |
+| Purok Muslim | 10 | about 40 |
+| Purok Talipasan | 10 | about 40 |
+| Purok Maputi | 10 | about 40 |
+| Purok Marigalupa | 10 | about 40 |
+| Purok Titayan | 10 | about 40 |
+| Purok Lubosta | 10 | about 40 |
 
-| ID | Name | Sex | Birthdate | Role in the sample family |
-|----|------|-----|-----------|---------------------------|
-| 1 | Datu Usman Bantuas Mampen | M | 1948-03-12 | Clan founder, married to 2 |
-| 2 | Bai Sittie Abas Mampen | F | 1952-07-04 | Wife of 1 |
-| 3 | Jamal Abas Mampen | M | 1978-11-20 | Son of 1 and 2 |
-| 4 | Abdullah Abas Mampen | M | 1972-05-15 | Son of 1 and 2, married to 5 |
-| 5 | Farida Sultan Mampen | F | 1975-09-02 | Wife of 4, daughter of 13 and 14 |
-| 6 | Sittie Aisha Sultan Mampen | F | 2006-06-18 | Daughter of 4 and 5, in-school youth |
-| 7 | Nashiba Sultan Mampen | F | 2010-08-30 | Daughter of 4 and 5, in-school youth |
-| 8 | Omar Sultan Mampen | M | 2014-02-09 | Son of 4 and 5 |
-| 9 | Ismael Sarip Guiama | M | 1973-04-11 | Married to 10 |
-| 10 | Norhata Abas Guiama | F | 1975-12-01 | Daughter of 1 and 2, wife of 9 |
-| 11 | Rania Mampen Guiama | F | 2005-10-14 | Daughter of 9 and 10, working youth |
-| 12 | Faisal Mampen Guiama | M | 2009-03-22 | Son of 9 and 10, in-school youth |
-| 13 | Hadji Ali Macabangkit Sultan | M | 1948-01-30 | Father of 5 and 15, married to 14 |
-| 14 | Bai Norma Ampatuan Sultan | F | 1950-05-25 | Wife of 13 |
-| 15 | Nasser Ampatuan Sultan | M | 1980-07-19 | Son of 13 and 14 |
-| 16 | Ahmad Sultan Mampen | M | 2000-01-25 | Son of 4 and 5, married to 17 |
-| 17 | Jehan Kadil Mampen | F | 2001-11-05 | Wife of 16, daughter of 19 and 20 |
-| 18 | Yusuf Kadil Mampen | M | 2024-09-12 | Son of 16 and 17, fourth generation |
-| 19 | Abdulrahman Macarambon Kadil | M | 1974-02-14 | Father of 17, married to 20 |
-| 20 | Halima Dimaporo Kadil | F | 1978-06-06 | Wife of 19 |
+### How the households were built
+
+Each purok follows the same pattern so that the family tree has real depth to draw:
+
+| Households | Composition |
+|------------|-------------|
+| 1 | An elder couple of the first clan, with one unmarried adult child |
+| 2 and 3 | Headed by the children of that elder couple, each with two to four children |
+| 4 | Headed by a grandchild of the elder couple, with young children of their own |
+| 5 | An elder couple of the second clan |
+| 6 and 7 | Headed by the children of the second elder couple |
+| 8 | A young couple with small children |
+| 9 | A solo parent household |
+| 10 | A pre-senior couple with adult children |
+
+Households 1 to 4 therefore form a **four generation clan**, from the elder couple down to their
+great-grandchildren, spread across four separate households in the same purok.
 
 ### What to test with this data
 
 | Test | Steps | Expected result |
 |------|-------|-----------------|
-| Four-generation tree | Family Tree, choose **Datu Usman**, view **Whole clan tree** | 4 generations, 20 members, spouses drawn beside each partner |
-| Automatic siblings | Open the profile of **Ahmad Mampen** | Sittie Aisha, Nashiba, and Omar appear as detected full siblings although no sibling record was ever encoded |
-| First cousins | Analyzer, **Sittie Aisha** and **Rania Guiama** | `First Cousin` |
-| Great-grandparent | Analyzer, **Datu Usman** and **Yusuf** | `Great-Grandfather` |
-| Relative by marriage | Analyzer, **Farida** and **Jamal** | `Sister-in-law` |
-| Ancestry view | Family Tree, **Ahmad Mampen**, **Ancestors only** | Ahmad, both parents, and all four grandparents |
-| Kinship labels | Family Tree, **Ahmad Mampen**, **Whole clan tree** | Every card shows its relation to Ahmad: Lolo, Lola, Ama, Ina, Kapatid, Tiyo, Tiya, Pinsang buo, Anak, Asawa |
-| Relative by marriage | Analyzer, **Abdullah Mampen** and **Jehan Mampen** | `Father-in-law` / `Biyenan (lalaki)` |
-| Resident photo | Residents, edit any resident, upload a photo | The photo appears on the profile, the list, and inside the family tree card |
-| Relationship tracing | Search, *Search by relationship of* **Ahmad Mampen** | Every traced relative with a computed kinship label |
-| Duplicate blocking | Register a resident named **Ahmad Mampen** born **2000-01-25** | The live checker and the server both reject the entry |
-| Age rule | Relationship, make **Omar Mampen** the parent of **Datu Usman** | Rejected because the parent must be older than the child |
-| Circular rule | Relationship, make **Ahmad Mampen** the parent of **Abdullah Mampen** | Rejected because it would create a circular family line |
-| Third parent | Relationship, add another parent to **Yusuf** | Rejected because a resident may only have two parents |
-| Sibling marriage | Relationship, make **Sittie Aisha** the spouse of **Ahmad** | Rejected because they share the same parents |
-| Education report | Education and Work | 20 percent studying, 50 percent working, 20 percent without work, 10 percent retired |
-
----
+| Four-generation tree | Family Tree, pick any resident of household 1 of a purok, **Whole clan tree** | Four generations drawn across four households |
+| Automatic siblings | Open the profile of any child in households 2, 3, 6, or 7 | Their brothers and sisters appear although no sibling record was encoded |
+| Kinship labels | Family Tree on any clan member | Every card is labelled Lolo, Lola, Ama, Ina, Kapatid, Tiyo, Tiya, Pinsan, Anak, Apo, or Asawa |
+| Relative by marriage | Analyzer, a household head and the parent of their spouse | `Father-in-law` / `Biyenan (lalaki)` |
+| Relationship tracing | Search, *Search by relationship of* any resident | Every traced relative with a computed kinship label |
+| Duplicate blocking | Register a resident using the name and birthdate of an existing one | The live checker and the server both reject the entry |
+| Validation report | Data Validation | Zero critical findings on the shipped data, so any finding you see later came from your own encoding |
+| Per purok report | Statistical Reports | Seven puroks with ten households each |
+| Education report | Education and Work | Roughly 29 percent studying, 40 percent working, 23 percent without work, 8 percent retired |
 
 ## 5. Database Design
 
@@ -320,7 +312,7 @@ feature during a defense.
 | `residents` | Individual resident profiles | `resident_id`, `household_id`, names, `sex`, `birthdate`, `civil_status`, `educational_attainment`, `employment_status`, `photo` |
 | `relationships` | Family links that build the tree | `person_id`, `relative_id`, `relationship_type` (`Parent`, `Spouse`, `Sibling`) |
 | `audit_logs` | Activity trail | `user_id`, `module`, `action`, `description`, `ip_address` |
-| `system_settings` | Barangay profile for report headers | `setting_key`, `setting_value` |
+| `system_settings` | Barangay profile for report headers | `setting_key`, `setting_value` (barangay name, municipality, province, republic heading, captain, system title) |
 
 **How the relationship table works.** A `Parent` row means *person_id is the parent of relative_id*.
 A `Spouse` row is symmetric and read in both directions. Sibling links are optional because the
@@ -341,8 +333,18 @@ relationship rows; deleting a household or a purok only unassigns the records th
 4. **Relationships** — add any remaining links for residents that were encoded earlier.
 5. **Family Tree** — generate and print the diagram per clan or per resident.
 6. **Data Validation** — run the integrity report and correct every critical finding.
-7. **Reports** — print the statistical reports, the education report, and the master list.
-8. **Maintenance** — download an SQL backup at the end of every encoding session.
+7. **Printable forms** — print the blank forms before going to the field, then print the encoded
+   copy for the household file:
+   - *Household Registry Form* (`pages/reports/registry_form.php`) reproduces the paper Registry of
+     Barangay Inhabitants. Open it blank from **Register Household** or **Register Resident**, or
+     already filled from any household through the **Form** button or **Registry form** button.
+     `?rows=16` prints a longer blank sheet.
+   - *Resident Registration Form* (`pages/reports/resident_form.php`) prints one resident on a
+     single sheet with the 2x2 photo box, the sectoral check boxes, and the family linkage.
+     Open it blank from **Register Resident**, or filled from the resident profile through
+     **Print registration form**, or from the resident list through the **Form** button.
+8. **Reports** — print the statistical reports, the education report, and the master list.
+9. **Maintenance** — download an SQL backup at the end of every encoding session.
 
 ---
 

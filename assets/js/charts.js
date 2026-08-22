@@ -1,9 +1,32 @@
 (function () {
     "use strict";
 
-    var PALETTE = ["#0fb9a4", "#6474f0", "#f0a338", "#ef5f7d", "#3fb4e0", "#9b6cf0", "#5ec98a", "#e07b2e", "#8a97a8", "#c53a5c"];
-    var GRID_COLOR = "rgba(108, 124, 146, 0.14)";
-    var FONT_COLOR = "#6c7c92";
+    var PALETTE_LIGHT = ["#1d4ed8", "#0e7490", "#b8860f", "#b23a5f", "#0f7a52", "#3b6ef0", "#7c5cbf", "#c2703a", "#1a3d66", "#64748b"];
+    var PALETTE_DARK = ["#6d95ff", "#35a8c6", "#e8b944", "#e0708f", "#35c08a", "#9db6ff", "#b795ea", "#e0965e", "#8fa7cc", "#93a4bd"];
+
+    var instances = [];
+    var payloadData = null;
+
+    function isDark() {
+        return document.documentElement.getAttribute("data-theme") === "dark";
+    }
+
+    function theme() {
+        var dark = isDark();
+        return {
+            palette: dark ? PALETTE_DARK : PALETTE_LIGHT,
+            font: dark ? "#93a4bd" : "#64748b",
+            grid: dark ? "rgba(147, 164, 189, 0.14)" : "rgba(100, 116, 139, 0.14)",
+            tooltip: dark ? "#050d1a" : "#0b2038",
+            surface: dark ? "#101d30" : "#ffffff",
+            bar: dark ? "rgba(109, 149, 255, 0.85)" : "rgba(29, 78, 216, 0.82)",
+            barHover: dark ? "#9db6ff" : "#1739a8",
+            line: dark ? "#35a8c6" : "#0e7490",
+            lineFill: dark ? "rgba(53, 168, 198, 0.18)" : "rgba(14, 116, 144, 0.13)",
+            male: dark ? "rgba(109, 149, 255, 0.85)" : "rgba(29, 78, 216, 0.82)",
+            female: dark ? "rgba(224, 112, 143, 0.85)" : "rgba(178, 58, 95, 0.82)"
+        };
+    }
 
     function payload() {
         var holder = document.getElementById("chart-data");
@@ -22,22 +45,28 @@
         return element ? element.getContext("2d") : null;
     }
 
+    function register(chart) {
+        instances.push(chart);
+        return chart;
+    }
+
     function baseOptions(extra) {
+        var t = theme();
         var options = {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
                 legend: {
                     labels: {
-                        color: FONT_COLOR,
-                        boxWidth: 12,
-                        boxHeight: 12,
+                        color: t.font,
+                        boxWidth: 11,
+                        boxHeight: 11,
                         usePointStyle: true,
-                        font: { size: 11, family: "Segoe UI" }
+                        font: { size: 11 }
                     }
                 },
                 tooltip: {
-                    backgroundColor: "#0b1e30",
+                    backgroundColor: t.tooltip,
                     padding: 10,
                     titleFont: { size: 12 },
                     bodyFont: { size: 12 },
@@ -46,12 +75,12 @@
             },
             scales: {
                 x: {
-                    grid: { color: GRID_COLOR, drawBorder: false },
-                    ticks: { color: FONT_COLOR, font: { size: 11 } }
+                    grid: { color: t.grid, drawBorder: false },
+                    ticks: { color: t.font, font: { size: 11 } }
                 },
                 y: {
-                    grid: { color: GRID_COLOR, drawBorder: false },
-                    ticks: { color: FONT_COLOR, font: { size: 11 }, precision: 0 },
+                    grid: { color: t.grid, drawBorder: false },
+                    ticks: { color: t.font, font: { size: 11 }, precision: 0 },
                     beginAtZero: true
                 }
             }
@@ -60,6 +89,7 @@
     }
 
     function circularOptions() {
+        var t = theme();
         return {
             responsive: true,
             maintainAspectRatio: false,
@@ -68,7 +98,7 @@
                 legend: {
                     position: "bottom",
                     labels: {
-                        color: FONT_COLOR,
+                        color: t.font,
                         boxWidth: 10,
                         boxHeight: 10,
                         usePointStyle: true,
@@ -77,7 +107,7 @@
                     }
                 },
                 tooltip: {
-                    backgroundColor: "#0b1e30",
+                    backgroundColor: t.tooltip,
                     cornerRadius: 8,
                     padding: 10
                 }
@@ -90,19 +120,20 @@
         if (!context || !labels.length) {
             return;
         }
-        new Chart(context, {
+        var t = theme();
+        register(new Chart(context, {
             type: "doughnut",
             data: {
                 labels: labels,
                 datasets: [{
                     data: values,
-                    backgroundColor: PALETTE,
+                    backgroundColor: t.palette,
                     borderWidth: 3,
-                    borderColor: "#ffffff"
+                    borderColor: t.surface
                 }]
             },
             options: circularOptions()
-        });
+        }));
     }
 
     function drawBar(id, labels, values, label, horizontal) {
@@ -110,24 +141,25 @@
         if (!context || !labels.length) {
             return;
         }
-        new Chart(context, {
+        var t = theme();
+        register(new Chart(context, {
             type: "bar",
             data: {
                 labels: labels,
                 datasets: [{
                     label: label,
                     data: values,
-                    backgroundColor: "rgba(15, 185, 164, 0.75)",
-                    hoverBackgroundColor: "#0a8f7f",
+                    backgroundColor: t.bar,
+                    hoverBackgroundColor: t.barHover,
                     borderRadius: 6,
-                    maxBarThickness: 34
+                    maxBarThickness: 32
                 }]
             },
             options: baseOptions({
                 indexAxis: horizontal ? "y" : "x",
                 plugins: { legend: { display: false } }
             })
-        });
+        }));
     }
 
     function drawLine(id, labels, values, label) {
@@ -135,25 +167,26 @@
         if (!context || !labels.length) {
             return;
         }
-        new Chart(context, {
+        var t = theme();
+        register(new Chart(context, {
             type: "line",
             data: {
                 labels: labels,
                 datasets: [{
                     label: label,
                     data: values,
-                    borderColor: "#6474f0",
-                    backgroundColor: "rgba(100, 116, 240, 0.14)",
+                    borderColor: t.line,
+                    backgroundColor: t.lineFill,
                     fill: true,
                     tension: 0.35,
                     pointRadius: 4,
-                    pointBackgroundColor: "#ffffff",
-                    pointBorderColor: "#6474f0",
+                    pointBackgroundColor: t.surface,
+                    pointBorderColor: t.line,
                     pointBorderWidth: 2
                 }]
             },
             options: baseOptions({ plugins: { legend: { display: false } } })
-        });
+        }));
     }
 
     function drawPyramid(id, labels, male, female) {
@@ -161,7 +194,8 @@
         if (!context || !labels.length) {
             return;
         }
-        new Chart(context, {
+        var t = theme();
+        register(new Chart(context, {
             type: "bar",
             data: {
                 labels: labels,
@@ -169,13 +203,13 @@
                     {
                         label: "Male",
                         data: male.map(function (value) { return -Math.abs(value); }),
-                        backgroundColor: "rgba(15, 185, 164, 0.8)",
+                        backgroundColor: t.male,
                         borderRadius: 5
                     },
                     {
                         label: "Female",
                         data: female,
-                        backgroundColor: "rgba(239, 95, 125, 0.8)",
+                        backgroundColor: t.female,
                         borderRadius: 5
                     }
                 ]
@@ -187,10 +221,10 @@
                 plugins: {
                     legend: {
                         position: "bottom",
-                        labels: { color: FONT_COLOR, usePointStyle: true, boxWidth: 10, font: { size: 11 } }
+                        labels: { color: t.font, usePointStyle: true, boxWidth: 10, font: { size: 11 } }
                     },
                     tooltip: {
-                        backgroundColor: "#0b1e30",
+                        backgroundColor: t.tooltip,
                         cornerRadius: 8,
                         callbacks: {
                             label: function (item) {
@@ -202,9 +236,9 @@
                 scales: {
                     x: {
                         stacked: true,
-                        grid: { color: GRID_COLOR, drawBorder: false },
+                        grid: { color: t.grid, drawBorder: false },
                         ticks: {
-                            color: FONT_COLOR,
+                            color: t.font,
                             font: { size: 11 },
                             callback: function (value) { return Math.abs(value); }
                         }
@@ -212,11 +246,11 @@
                     y: {
                         stacked: true,
                         grid: { display: false },
-                        ticks: { color: FONT_COLOR, font: { size: 10 } }
+                        ticks: { color: t.font, font: { size: 10 } }
                     }
                 }
             }
-        });
+        }));
     }
 
     function drawMulti(id, labels, datasets) {
@@ -224,7 +258,8 @@
         if (!context || !labels.length) {
             return;
         }
-        new Chart(context, {
+        var t = theme();
+        register(new Chart(context, {
             type: "bar",
             data: {
                 labels: labels,
@@ -232,18 +267,17 @@
                     return {
                         label: set.label,
                         data: set.values,
-                        backgroundColor: PALETTE[index % PALETTE.length],
+                        backgroundColor: t.palette[index % t.palette.length],
                         borderRadius: 6,
-                        maxBarThickness: 28
+                        maxBarThickness: 26
                     };
                 })
             },
             options: baseOptions({})
-        });
+        }));
     }
 
-    document.addEventListener("DOMContentLoaded", function () {
-        var data = payload();
+    function renderAll(data) {
         if (!data || typeof Chart === "undefined") {
             return;
         }
@@ -293,5 +327,18 @@
         if (data.relationship_types) {
             drawDoughnut("relationshipChart", data.relationship_types.labels, data.relationship_types.values);
         }
+    }
+
+    window.rethemeCharts = function () {
+        instances.forEach(function (chart) {
+            chart.destroy();
+        });
+        instances = [];
+        renderAll(payloadData);
+    };
+
+    document.addEventListener("DOMContentLoaded", function () {
+        payloadData = payload();
+        renderAll(payloadData);
     });
 })();

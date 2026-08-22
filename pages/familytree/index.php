@@ -128,7 +128,7 @@ include APP_ROOT . '/templates/header.php';
         </div>
         <div class="stat-tile tone-rose">
             <div class="label">Traced Root</div>
-            <div class="value" style="font-size: 1.15rem; padding-top: 12px;"><?= e($rootPerson ? resident_full_name($rootPerson) : '-') ?></div>
+            <div class="value value-text"><?= e($rootPerson ? resident_full_name($rootPerson) : '-') ?></div>
             <div class="caption">Eldest recorded ancestor of the line</div>
         </div>
     </div>
@@ -149,10 +149,10 @@ include APP_ROOT . '/templates/header.php';
                     <button type="button" id="treeReset">Reset</button>
                 </div>
                 <div class="tree-legend">
-                    <span class="legend-dot" style="background: #0fb9a4;"></span> Male
-                    <span class="legend-dot ms-3" style="background: #ef5f7d;"></span> Female
-                    <span class="legend-dot ms-3" style="background: #f0a338;"></span> Marriage link
-                    <span class="ms-3">Ang label sa bawat kahon ay ang relasyon nito kay <strong><?= e(resident_full_name($selected)) ?></strong></span>
+                    <span class="legend-dot" style="background: #1d4ed8;"></span> Male
+                    <span class="legend-dot ms-3" style="background: #b23a5f;"></span> Female
+                    <span class="legend-dot ms-3" style="background: #b8860f;"></span> Marriage link
+                    <span class="ms-3">Each card shows its relationship to <strong><?= e(resident_full_name($selected)) ?></strong></span>
                 </div>
                 <div id="treeCanvas" style="min-height: 540px;"></div>
             </div>

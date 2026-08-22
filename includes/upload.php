@@ -76,3 +76,73 @@ function delete_resident_photo(?string $photo): void
         @unlink($path);
     }
 }
+
+function branding_upload_ready(): bool
+{
+    $directory = APP_ROOT . '/assets/img';
+
+    if (!is_dir($directory)) {
+        return @mkdir($directory, 0775, true);
+    }
+
+    return is_writable($directory);
+}
+
+function handle_branding_upload(array $file, string $baseName): array
+{
+    $result = ['saved' => null, 'errors' => []];
+
+    if (!isset($file['error']) || $file['error'] === UPLOAD_ERR_NO_FILE) {
+        return $result;
+    }
+
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        $result['errors'][] = 'The image could not be uploaded. Please try a smaller file.';
+        return $result;
+    }
+
+    if (!is_uploaded_file($file['tmp_name'])) {
+        $result['errors'][] = 'The image upload could not be verified.';
+        return $result;
+    }
+
+    if ($file['size'] > MAX_BRANDING_SIZE) {
+        $result['errors'][] = 'The image must not be larger than ' . (int) (MAX_BRANDING_SIZE / 1048576) . ' MB.';
+        return $result;
+    }
+
+    $imageInfo = @getimagesize($file['tmp_name']);
+    if ($imageInfo === false || !isset(ALLOWED_PHOTO_TYPES[$imageInfo[2]])) {
+        $result['errors'][] = 'Only JPG, PNG, GIF, and WEBP images are accepted.';
+        return $result;
+    }
+
+    if (!branding_upload_ready()) {
+        $result['errors'][] = 'The image folder is missing or not writable: assets/img';
+        return $result;
+    }
+
+    $directory = APP_ROOT . '/assets/img';
+
+    foreach (scandir($directory) ?: [] as $entry) {
+        if ($entry === '.' || $entry === '..') {
+            continue;
+        }
+        if (stripos($entry, $baseName) === 0 && is_file($directory . '/' . $entry)) {
+            @unlink($directory . '/' . $entry);
+        }
+    }
+
+    $extension = ALLOWED_PHOTO_TYPES[$imageInfo[2]];
+    $destination = $directory . DIRECTORY_SEPARATOR . $baseName . '.' . $extension;
+
+    if (!move_uploaded_file($file['tmp_name'], $destination)) {
+        $result['errors'][] = 'The image could not be saved into assets/img.';
+        return $result;
+    }
+
+    @chmod($destination, 0644);
+    $result['saved'] = $baseName . '.' . $extension;
+
+    return $result;
+}

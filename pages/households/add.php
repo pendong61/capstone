@@ -36,6 +36,11 @@ $pageCrumb = 'Data Entry and Registration';
 include APP_ROOT . '/templates/header.php';
 ?>
 
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 no-print">
+    <div class="text-muted small">Register the household unit, or print a blank registry form to bring to the purok.</div>
+    <a class="btn btn-outline-line btn-sm" href="<?= e(url('pages/reports/registry_form.php?rows=12')) ?>" target="_blank">Print blank registry form</a>
+</div>
+
 <?php if (!empty($errors)): ?>
     <div class="alert alert-danger">
         <strong>Please correct the following:</strong>

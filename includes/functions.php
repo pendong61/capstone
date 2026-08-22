@@ -166,6 +166,100 @@ function resident_listing_name(array $resident): string
     return $name;
 }
 
+function branding_images(): array
+{
+    static $cache = null;
+
+    if ($cache !== null) {
+        return $cache;
+    }
+
+    $directory = APP_ROOT . '/assets/img';
+    $allowed = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
+    $images = [];
+
+    if (is_dir($directory)) {
+        foreach (scandir($directory) ?: [] as $entry) {
+            if ($entry === '.' || $entry === '..') {
+                continue;
+            }
+            $path = $directory . '/' . $entry;
+            if (!is_file($path)) {
+                continue;
+            }
+            $extension = strtolower(pathinfo($entry, PATHINFO_EXTENSION));
+            if (!in_array($extension, $allowed, true)) {
+                continue;
+            }
+            $images[] = [
+                'name'  => $entry,
+                'lower' => strtolower($entry),
+                'size'  => (int) @filesize($path),
+            ];
+        }
+    }
+
+    $cache = $images;
+    return $cache;
+}
+
+function branding_url(string $name): string
+{
+    return url('assets/img/' . rawurlencode($name));
+}
+
+function barangay_logo_url(): string
+{
+    $images = branding_images();
+
+    foreach ($images as $image) {
+        if (strpos($image['lower'], 'barangay-logo') === 0) {
+            return branding_url($image['name']);
+        }
+    }
+
+    foreach ($images as $image) {
+        if (strpos($image['lower'], 'logo') !== false || strpos($image['lower'], 'seal') !== false) {
+            return branding_url($image['name']);
+        }
+    }
+
+    return '';
+}
+
+function barangay_background_url(): string
+{
+    $images = branding_images();
+
+    foreach ($images as $image) {
+        if (strpos($image['lower'], 'barangay-bg') === 0) {
+            return branding_url($image['name']);
+        }
+    }
+
+    foreach ($images as $image) {
+        foreach (['background', 'bg', 'cover', 'banner', 'photo'] as $hint) {
+            if (strpos($image['lower'], $hint) !== false) {
+                return branding_url($image['name']);
+            }
+        }
+    }
+
+    $logo = barangay_logo_url();
+    $largest = null;
+
+    foreach ($images as $image) {
+        if ($logo !== '' && branding_url($image['name']) === $logo) {
+            continue;
+        }
+        if ($largest === null || $image['size'] > $largest['size']) {
+            $largest = $image;
+        }
+    }
+
+    return $largest === null ? '' : branding_url($largest['name']);
+}
+
 function resident_photo_url(?string $photo): string
 {
     if (empty($photo)) {

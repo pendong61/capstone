@@ -148,10 +148,11 @@ CREATE TABLE `system_settings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `system_settings` (`setting_key`,`setting_value`) VALUES
-('barangay_name','Barangay Datu Usman Mampen'),
-('city_name','City Government of Cotabato'),
+('barangay_name','Barangay Guiday T. Biruar'),
+('city_name','Municipality of Parang'),
+('province_name','Maguindanao del Norte'),
 ('region_name','Republic of the Philippines'),
-('barangay_captain','Hon. Fahad B. Usman'),
+('barangay_captain','Hon. Barangay Captain'),
 ('system_title','Barangay Demographic Profiling System');
 
 INSERT INTO `users` (`username`,`password_hash`,`full_name`,`position`,`contact_number`,`role`,`status`) VALUES
@@ -159,7 +160,10 @@ INSERT INTO `users` (`username`,`password_hash`,`full_name`,`position`,`contact_
 ('encoder','$2y$12$U2orDC/DsewN.m8P480yrOHgFjitDd2bBTH8LUE.7jiaOG.8vPJmK','Barangay Encoder','Barangay Staff','09181234567','Encoder','Active');
 
 INSERT INTO `puroks` (`purok_name`,`sitio`,`description`) VALUES
-('Purok Titayan','Sitio Titayan','Riverside area of the barangay'),
-('Purok Masagana','Sitio Bagong Silang','Central residential zone'),
-('Purok Maharlika','Sitio Maharlika','Near the barangay hall'),
-('Purok Bagong Pag-asa','Sitio Pag-asa','Newly developed housing area');
+('Purok Malingaw','Sitio Malingaw','Upland farming area of the barangay'),
+('Purok Muslim','Sitio Muslim','Residential zone near the masjid'),
+('Purok Talipasan','Sitio Talipasan','Coastal and fishing households'),
+('Purok Maputi','Sitio Maputi','Along the provincial road'),
+('Purok Marigalupa','Sitio Marigalupa','Coconut and corn farming area'),
+('Purok Titayan','Sitio Titayan','Riverside area reached by the footbridge'),
+('Purok Lubosta','Sitio Lubosta','Newly opened residential area');

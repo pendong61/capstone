@@ -217,6 +217,88 @@
         });
     }
 
+    function initThemeToggle() {
+        var buttons = document.querySelectorAll("[data-theme-toggle]");
+        if (!buttons.length) {
+            return;
+        }
+
+        function currentTheme() {
+            return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        }
+
+        function refreshLabels() {
+            var mode = currentTheme();
+            buttons.forEach(function (button) {
+                button.textContent = mode === "dark" ? "Light mode" : "Dark mode";
+                button.setAttribute("title", mode === "dark" ? "Switch to light mode" : "Switch to dark mode");
+            });
+        }
+
+        refreshLabels();
+
+        buttons.forEach(function (button) {
+            button.addEventListener("click", function () {
+                var next = currentTheme() === "dark" ? "light" : "dark";
+                document.documentElement.setAttribute("data-theme", next);
+                try {
+                    window.localStorage.setItem("bdps-theme", next);
+                } catch (error) {
+                    return;
+                }
+                refreshLabels();
+                if (typeof window.rethemeCharts === "function") {
+                    window.rethemeCharts();
+                }
+            });
+        });
+    }
+
+    function initSigninOverlay() {
+        var overlay = document.getElementById("signinOverlay");
+        if (!overlay) {
+            return;
+        }
+
+        function open() {
+            overlay.classList.add("open");
+            document.body.style.overflow = "hidden";
+            var field = document.getElementById("username");
+            if (field) {
+                window.setTimeout(function () { field.focus(); }, 200);
+            }
+        }
+
+        function close() {
+            overlay.classList.remove("open");
+            document.body.style.overflow = "";
+        }
+
+        document.querySelectorAll("[data-open-signin]").forEach(function (button) {
+            button.addEventListener("click", open);
+        });
+
+        document.querySelectorAll("[data-close-signin]").forEach(function (button) {
+            button.addEventListener("click", close);
+        });
+
+        overlay.addEventListener("click", function (event) {
+            if (event.target === overlay) {
+                close();
+            }
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && overlay.classList.contains("open")) {
+                close();
+            }
+        });
+
+        if (overlay.classList.contains("open")) {
+            document.body.style.overflow = "hidden";
+        }
+    }
+
     function initResidentPicker() {
         document.querySelectorAll("[data-resident-picker]").forEach(function (select) {
             var search = document.querySelector(select.getAttribute("data-resident-picker"));
@@ -255,5 +337,7 @@
         initPrint();
         initFormGuard();
         initResidentPicker();
+        initSigninOverlay();
+        initThemeToggle();
     });
 })();

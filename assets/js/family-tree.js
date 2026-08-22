@@ -85,7 +85,7 @@
             "transform": "translate(" + x + "," + y + ")"
         });
 
-        var accent = person.sex === "Male" ? "#0fb9a4" : "#ef5f7d";
+        var accent = person.sex === "Male" ? "#1d4ed8" : "#b23a5f";
         if (person.status !== "Active") {
             accent = "#8a97a8";
         }
@@ -146,7 +146,7 @@
                 cx: avatarX,
                 cy: avatarY,
                 r: avatarR,
-                fill: person.sex === "Male" ? "rgba(15,185,164,0.16)" : "rgba(239,95,125,0.16)"
+                fill: person.sex === "Male" ? "rgba(29,78,216,0.12)" : "rgba(178,58,95,0.12)"
             }));
 
             var initials = createElement("text", {
@@ -174,25 +174,21 @@
         group.appendChild(extra);
 
         if (person.relation) {
-            var badgeFill = isFocus ? "rgba(15,185,164,0.18)" : "rgba(100,116,240,0.13)";
-            var badgeText = isFocus ? "#0a8f7f" : "#4453c7";
-
             group.appendChild(createElement("rect", {
+                "class": "node-badge",
                 x: 8,
                 y: 64,
                 width: NODE_WIDTH - 16,
                 height: 19,
                 rx: 9,
-                ry: 9,
-                fill: badgeFill
+                ry: 9
             }));
 
             var relation = createElement("text", {
                 "class": "node-relation",
                 x: NODE_WIDTH / 2,
                 y: 77,
-                "text-anchor": "middle",
-                fill: badgeText
+                "text-anchor": "middle"
             });
             relation.textContent = truncate(person.relation, 26);
             group.appendChild(relation);

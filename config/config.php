@@ -22,6 +22,7 @@ date_default_timezone_set('Asia/Manila');
 define('PHOTO_UPLOAD_DIR', APP_ROOT . '/uploads/residents');
 define('PHOTO_UPLOAD_PATH', 'uploads/residents/');
 define('MAX_PHOTO_SIZE', 2097152);
+define('MAX_BRANDING_SIZE', 6291456);
 
 const ALLOWED_PHOTO_TYPES = [
     IMAGETYPE_JPEG => 'jpg',

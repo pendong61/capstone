@@ -94,6 +94,14 @@ $pageCrumb = 'Data Entry and Registration';
 include APP_ROOT . '/templates/header.php';
 ?>
 
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 no-print">
+    <div class="text-muted small">Encode the resident details, or print a blank form for field encoding.</div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-outline-line btn-sm" href="<?= e(url('pages/reports/resident_form.php')) ?>" target="_blank">Print blank resident form</a>
+        <a class="btn btn-outline-line btn-sm" href="<?= e(url('pages/reports/registry_form.php?rows=12')) ?>" target="_blank">Print blank registry form</a>
+    </div>
+</div>
+
 <?php if (!empty($errors)): ?>
     <div class="alert alert-danger">
         <strong>Please correct the following:</strong>

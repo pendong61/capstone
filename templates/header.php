@@ -16,6 +16,7 @@ $flashMessages = get_flash();
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($pageTitle) ?> | <?= e(APP_SHORT_NAME) ?></title>
+    <script>(function () { try { var t = window.localStorage.getItem('bdps-theme'); if (t === 'dark' || t === 'light') { document.documentElement.setAttribute('data-theme', t); } } catch (e) {} })();</script>
     <link href="<?= e(url('assets/vendor/bootstrap/bootstrap.min.css')) ?>" rel="stylesheet">
     <link href="<?= e(url('assets/css/style.css')) ?>" rel="stylesheet">
 </head>
@@ -36,6 +37,7 @@ $flashMessages = get_flash();
             </form>
             <div class="d-flex align-items-center gap-2">
                 <span class="badge-soft-accent d-none d-md-inline"><?= e($currentUser['role']) ?></span>
+                <button class="theme-toggle no-print" type="button" data-theme-toggle>Dark mode</button>
                 <a class="btn btn-outline-line btn-sm" href="<?= e(url('pages/logout.php')) ?>">Sign out</a>
             </div>
         </header>

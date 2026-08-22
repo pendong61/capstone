@@ -54,6 +54,7 @@ if (get_value('export') === 'csv') {
 
 $residents = resident_export_filtered($pdo, $filters);
 $puroks = purok_get_options($pdo);
+$reportSettings = settings_get_all($pdo);
 
 $pageTitle = 'Resident Master List';
 $pageCrumb = 'Reporting and Statistics';
@@ -125,7 +126,7 @@ include APP_ROOT . '/templates/header.php';
     <div class="panel-header">
         <div>
             <h3>Registry of Barangay Inhabitants</h3>
-            <p>Republic of the Philippines | City Government of Cotabato | Barangay Datu Usman Mampen</p>
+            <p><?= e($reportSettings['region_name'] ?? 'Republic of the Philippines') ?> | <?= e($reportSettings['city_name'] ?? '') ?> | <?= e($reportSettings['barangay_name'] ?? '') ?><?= !empty($reportSettings['province_name']) ? ' | ' . e($reportSettings['province_name']) : '' ?></p>
         </div>
     </div>
     <div class="table-wrapper">

@@ -30,6 +30,7 @@ if (is_post()) {
             $settings = [
                 'barangay_name'     => post_value('barangay_name'),
                 'city_name'         => post_value('city_name'),
+                'province_name'     => post_value('province_name'),
                 'region_name'       => post_value('region_name'),
                 'barangay_captain'  => post_value('barangay_captain'),
                 'system_title'      => post_value('system_title'),
@@ -44,6 +45,24 @@ if (is_post()) {
             audit_log($pdo, 'Maintenance', 'Update', 'Updated the system settings of the barangay profile.');
             set_flash('success', 'The system settings were updated.');
             redirect('pages/system/maintenance.php');
+        }
+
+        if ($action === 'branding') {
+            $backgroundUpload = handle_branding_upload($_FILES['background_image'] ?? [], 'barangay-bg');
+            $logoUpload = handle_branding_upload($_FILES['logo_image'] ?? [], 'barangay-logo');
+            $errors = array_merge($errors, $backgroundUpload['errors'], $logoUpload['errors']);
+
+            $saved = array_filter([$backgroundUpload['saved'], $logoUpload['saved']]);
+
+            if (empty($errors) && empty($saved)) {
+                $errors[] = 'Please choose at least one image before saving.';
+            }
+
+            if (empty($errors)) {
+                audit_log($pdo, 'Maintenance', 'Update', 'Uploaded barangay branding images: ' . implode(', ', $saved) . '.');
+                set_flash('success', 'The barangay images were uploaded successfully.');
+                redirect('pages/system/maintenance.php');
+            }
         }
 
         if ($action === 'clear_logs') {
@@ -62,6 +81,8 @@ if (is_post()) {
 
 $settings = settings_get_all($pdo);
 $tableSummary = backup_table_summary($pdo);
+$currentBackground = barangay_background_url();
+$currentLogo = barangay_logo_url();
 
 $pageTitle = 'System Maintenance';
 $pageCrumb = 'System Administration';
@@ -97,6 +118,10 @@ include APP_ROOT . '/templates/header.php';
                             <input type="text" class="form-control" id="city_name" name="city_name" value="<?= e($settings['city_name'] ?? '') ?>" maxlength="120">
                         </div>
                         <div class="col-md-6">
+                            <label class="form-label" for="province_name">Province</label>
+                            <input type="text" class="form-control" id="province_name" name="province_name" value="<?= e($settings['province_name'] ?? '') ?>" maxlength="120">
+                        </div>
+                        <div class="col-md-6">
                             <label class="form-label" for="region_name">Republic heading</label>
                             <input type="text" class="form-control" id="region_name" name="region_name" value="<?= e($settings['region_name'] ?? '') ?>" maxlength="120">
                         </div>
@@ -110,6 +135,55 @@ include APP_ROOT . '/templates/header.php';
                         </div>
                         <div class="col-12">
                             <button class="btn btn-primary" type="submit" data-loading="Saving">Save settings</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div>
+                    <h3>Barangay Images</h3>
+                    <p>The background photograph and the official seal shown on the sign in page.</p>
+                </div>
+            </div>
+            <div class="panel-body">
+                <form method="post" enctype="multipart/form-data" data-guard>
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="branding">
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="form-label" for="background_image">Background photograph</label>
+                            <div class="branding-preview">
+                                <?php if ($currentBackground !== ''): ?>
+                                    <img src="<?= e($currentBackground) ?>" alt="Current background">
+                                <?php else: ?>
+                                    <span>No image uploaded yet</span>
+                                <?php endif; ?>
+                            </div>
+                            <input type="file" class="form-control mt-2" id="background_image" name="background_image" accept="image/jpeg,image/png,image/gif,image/webp">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="logo_image">Barangay seal</label>
+                            <div class="branding-preview seal">
+                                <?php if ($currentLogo !== ''): ?>
+                                    <img src="<?= e($currentLogo) ?>" alt="Current seal">
+                                <?php else: ?>
+                                    <span>No image uploaded yet</span>
+                                <?php endif; ?>
+                            </div>
+                            <input type="file" class="form-control mt-2" id="logo_image" name="logo_image" accept="image/jpeg,image/png,image/gif,image/webp">
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-text mb-3">
+                                JPG, PNG, GIF, or WEBP up to <?= (int) (MAX_BRANDING_SIZE / 1048576) ?> MB. The system renames and
+                                stores the files for you, so the file name on your computer does not matter.
+                            </div>
+                            <button class="btn btn-primary" type="submit" data-loading="Uploading">Upload images</button>
                         </div>
                     </div>
                 </form>

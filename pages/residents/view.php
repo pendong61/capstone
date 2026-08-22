@@ -50,7 +50,8 @@ include APP_ROOT . '/templates/header.php';
             <a class="btn btn-primary btn-sm" href="<?= e(url('pages/familytree/index.php?resident_id=' . $residentId)) ?>">View family tree</a>
             <a class="btn btn-outline-line btn-sm" href="<?= e(url('pages/relationships/add.php?person_id=' . $residentId)) ?>">Add relationship</a>
             <a class="btn btn-outline-line btn-sm" href="<?= e(url('pages/residents/edit.php?id=' . $residentId)) ?>">Edit record</a>
-            <button class="btn btn-outline-line btn-sm" type="button" data-print>Print</button>
+            <a class="btn btn-outline-line btn-sm" href="<?= e(url('pages/reports/resident_form.php?id=' . $residentId)) ?>" target="_blank">Print registration form</a>
+            <button class="btn btn-outline-line btn-sm" type="button" data-print>Print profile</button>
         </div>
     </div>
 </div>
@@ -73,7 +74,7 @@ include APP_ROOT . '/templates/header.php';
     </div>
     <div class="stat-tile tone-rose">
         <div class="label">Record Status</div>
-        <div class="value" style="font-size: 1.4rem; padding-top: 8px;"><?= e($resident['status']) ?></div>
+        <div class="value value-text"><?= e($resident['status']) ?></div>
         <div class="caption">Registered on <?= e(format_date($resident['date_registered'])) ?></div>
     </div>
 </div>
