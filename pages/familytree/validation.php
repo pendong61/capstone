@@ -2,10 +2,18 @@
 require_once __DIR__ . '/../../includes/bootstrap.php';
 auth_require_login();
 
-$engine = family_tree_engine($pdo);
-$issues = analysis_run_full_check($pdo, $engine);
+$panel = cache_remember($pdo, 'validation', static function () use ($pdo) {
+    $engine = family_tree_engine($pdo);
+
+    return [
+        'issues' => analysis_run_full_check($pdo, $engine),
+        'graph'  => $engine->statistics(),
+    ];
+});
+
+$issues = $panel['issues'];
+$graphStats = $panel['graph'];
 $summary = analysis_summarize($issues);
-$graphStats = $engine->statistics();
 
 $severityFilter = get_value('severity');
 $typeFilter = get_value('type');

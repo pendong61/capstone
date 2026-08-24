@@ -360,12 +360,12 @@ class FamilyTreeEngine
     public function relationLabel(int $personId, int $focusId): string
     {
         if ($personId === $focusId) {
-            return 'Piniling residente';
+            return 'Selected resident';
         }
 
         $description = $this->describeRelationship($personId, $focusId);
 
-        return $description['filipino'] !== '' ? $description['filipino'] : $description['label'];
+        return $description['label'] !== '' ? $description['label'] : $description['filipino'];
     }
 
     public function describeRelationship(int $fromId, int $toId): array
@@ -409,6 +409,8 @@ class FamilyTreeEngine
                 $label = $male ? 'Uncle' : 'Aunt';
             } elseif ($up >= 2 && $down === 1) {
                 $label = $male ? 'Nephew' : 'Niece';
+            } elseif ($up === 2 && $down === 0) {
+                $label = $male ? "Granddaughter's Husband" : "Grandson's Wife";
             } else {
                 $label = 'Relative by marriage';
             }

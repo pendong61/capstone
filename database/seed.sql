@@ -2,6 +2,7 @@ USE `Capstone`;
 
 SET FOREIGN_KEY_CHECKS = 0;
 
+DELETE FROM `announcements`;
 DELETE FROM `relationships`;
 DELETE FROM `residents`;
 DELETE FROM `households`;
@@ -777,3 +778,12 @@ INSERT INTO `relationships` (`person_id`,`relative_id`,`relationship_type`,`is_d
 
 INSERT INTO `audit_logs` (`user_id`,`username`,`module`,`action`,`description`,`ip_address`) VALUES
 (1,'admin','System','Seed','Sample demographic dataset for Barangay Guiday T. Biruar loaded for testing','127.0.0.1');
+
+UPDATE `residents`
+SET `date_registered` = GREATEST(DATE_SUB(CURDATE(), INTERVAL (`resident_id` % 11) MONTH), `birthdate`);
+
+INSERT INTO `announcements` (`title`, `category`, `body`, `image`, `status`, `published_at`, `posted_by`) VALUES
+('Distribution of Financial Assistance', 'Ayuda', 'Qualified residents may claim the financial assistance at the barangay hall from Monday to Friday, eight in the morning until five in the afternoon. Please bring a valid identification card and the certification issued by your purok leader.', NULL, 'Published', DATE_SUB(CURDATE(), INTERVAL 3 DAY), 1),
+('Free Medical and Dental Check-up', 'Health', 'A free medical and dental check-up will be held at the barangay covered court. Senior citizens, persons with disability, and children below twelve years old will be served first. Registration starts at seven in the morning.', NULL, 'Published', DATE_SUB(CURDATE(), INTERVAL 6 DAY), 1),
+('Quarterly Barangay Assembly', 'Event', 'All household heads are requested to attend the quarterly barangay assembly. The agenda includes the budget report, the peace and order plan, and the schedule of the household profiling for every purok.', NULL, 'Published', DATE_SUB(CURDATE(), INTERVAL 10 DAY), 1),
+('Ongoing Household Profiling', 'Advisory', 'Barangay encoders are visiting every purok to update the registry of inhabitants. Please prepare the birth certificates of your family members so that the records and the family tree can be encoded correctly.', NULL, 'Published', DATE_SUB(CURDATE(), INTERVAL 14 DAY), 2);

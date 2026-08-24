@@ -2,17 +2,31 @@
 require_once __DIR__ . '/../../includes/bootstrap.php';
 auth_require_login();
 
-$summary = stats_population_summary($pdo);
-$sexData = stats_by_sex($pdo);
-$civilStatusData = stats_by_civil_status($pdo);
-$ageData = stats_age_distribution($pdo);
-$purokData = stats_by_purok($pdo);
-$occupationData = stats_top_occupations($pdo, 10);
-$householdSizes = stats_household_size_distribution($pdo);
-$incomeBrackets = stats_income_brackets($pdo);
-$specialSectors = stats_special_sectors($pdo);
-$youthData = stats_youth_classification($pdo);
-$relationshipTypes = relationship_count_by_type($pdo);
+$panel = cache_remember($pdo, 'reports', static fn () => [
+    'summary'      => stats_population_summary($pdo),
+    'sex'          => stats_by_sex($pdo),
+    'civil'        => stats_by_civil_status($pdo),
+    'age'          => stats_age_distribution($pdo),
+    'purok'        => stats_by_purok($pdo),
+    'occupation'   => stats_top_occupations($pdo, 10),
+    'sizes'        => stats_household_size_distribution($pdo),
+    'income'       => stats_income_brackets($pdo),
+    'sectors'      => stats_special_sectors($pdo),
+    'youth'        => stats_youth_classification($pdo),
+    'relationship' => relationship_count_by_type($pdo),
+]);
+
+$summary = $panel['summary'];
+$sexData = $panel['sex'];
+$civilStatusData = $panel['civil'];
+$ageData = $panel['age'];
+$purokData = $panel['purok'];
+$occupationData = $panel['occupation'];
+$householdSizes = $panel['sizes'];
+$incomeBrackets = $panel['income'];
+$specialSectors = $panel['sectors'];
+$youthData = $panel['youth'];
+$relationshipTypes = $panel['relationship'];
 
 $totalPopulation = (int) ($summary['total_population'] ?? 0);
 

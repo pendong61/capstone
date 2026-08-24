@@ -271,3 +271,42 @@ function merge_form_values(array $defaults, array $values): array
     }
     return $merged;
 }
+
+function validate_announcement_input(): array
+{
+    $errors = [];
+
+    $data = [
+        'title'        => trim(post_value('title')),
+        'category'     => post_value('category'),
+        'body'         => trim(post_value('body')),
+        'status'       => post_value('status'),
+        'published_at' => post_value('published_at'),
+    ];
+
+    if ($data['title'] === '') {
+        $errors[] = 'The announcement title is required.';
+    } elseif (mb_strlen($data['title']) > 150) {
+        $errors[] = 'The announcement title must not be longer than 150 characters.';
+    }
+
+    if ($data['body'] === '') {
+        $errors[] = 'The announcement message is required.';
+    } elseif (mb_strlen($data['body']) > 4000) {
+        $errors[] = 'The announcement message must not be longer than 4000 characters.';
+    }
+
+    if (!in_array($data['category'], ANNOUNCEMENT_CATEGORY_OPTIONS, true)) {
+        $errors[] = 'Select a valid announcement category.';
+    }
+
+    if (!in_array($data['status'], ANNOUNCEMENT_STATUS_OPTIONS, true)) {
+        $errors[] = 'Select a valid announcement status.';
+    }
+
+    if ($data['published_at'] === '' || date_create($data['published_at']) === false) {
+        $errors[] = 'Enter a valid publish date.';
+    }
+
+    return ['errors' => $errors, 'data' => $data];
+}

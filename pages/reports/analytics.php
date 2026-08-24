@@ -2,19 +2,36 @@
 require_once __DIR__ . '/../../includes/bootstrap.php';
 auth_require_login();
 
-$summary = stats_population_summary($pdo);
-$ageData = stats_age_distribution($pdo);
-$purokData = stats_by_purok($pdo);
-$employmentData = stats_by_employment($pdo);
-$educationGroups = stats_education_level_groups($pdo);
-$householdSizes = stats_household_size_distribution($pdo);
-$clans = stats_largest_clans($pdo, 8);
-$dependency = stats_dependency_ratio($pdo);
-$trendData = stats_registration_trend($pdo, 12);
-$averageHouseholdSize = stats_average_household_size($pdo);
+$panel = cache_remember($pdo, 'analytics', static function () use ($pdo) {
+    $engine = family_tree_engine($pdo);
 
-$engine = family_tree_engine($pdo);
-$graphStats = $engine->statistics();
+    return [
+        'summary'    => stats_population_summary($pdo),
+        'age'        => stats_age_distribution($pdo),
+        'purok'      => stats_by_purok($pdo),
+        'employment' => stats_by_employment($pdo),
+        'education'  => stats_education_level_groups($pdo),
+        'sizes'      => stats_household_size_distribution($pdo),
+        'clans'      => stats_largest_clans($pdo, 8),
+        'dependency' => stats_dependency_ratio($pdo),
+        'trend'      => stats_registration_trend($pdo, 12),
+        'household'  => stats_average_household_size($pdo),
+        'graph'      => $engine->statistics(),
+        'clanLead'   => clan_lead_map($pdo, stats_largest_clans($pdo, 8)),
+    ];
+});
+
+$summary = $panel['summary'];
+$ageData = $panel['age'];
+$purokData = $panel['purok'];
+$employmentData = $panel['employment'];
+$educationGroups = $panel['education'];
+$householdSizes = $panel['sizes'];
+$clans = $panel['clans'];
+$dependency = $panel['dependency'];
+$trendData = $panel['trend'];
+$averageHouseholdSize = $panel['household'];
+$graphStats = $panel['graph'];
 
 $totalPopulation = (int) ($summary['total_population'] ?? 0);
 $male = (int) ($summary['total_male'] ?? 0);
@@ -185,7 +202,7 @@ include APP_ROOT . '/templates/header.php';
                     <thead><tr><th>Family name</th><th>Residents</th><th>Share</th><th class="text-end">Family tree</th></tr></thead>
                     <tbody>
                     <?php foreach ($clans as $clan): ?>
-                        <?php $clanMembers = resident_get_by_surname($pdo, $clan['label']); ?>
+                        <?php $clanLead = $panel['clanLead'][$clan['label']] ?? 0; ?>
                         <tr>
                             <td><strong><?= e($clan['label']) ?></strong></td>
                             <td><?= format_number($clan['total']) ?></td>
@@ -193,8 +210,8 @@ include APP_ROOT . '/templates/header.php';
                                 <div class="progress-line tone-amber"><span style="width: <?= e(percentage($clan['total'], $totalPopulation)) ?>%"></span></div>
                             </td>
                             <td class="text-end">
-                                <?php if (!empty($clanMembers)): ?>
-                                    <a class="btn btn-outline-line btn-sm" href="<?= e(url('pages/familytree/index.php?resident_id=' . $clanMembers[0]['resident_id'])) ?>">Open</a>
+                                <?php if ($clanLead > 0): ?>
+                                    <a class="btn btn-outline-line btn-sm" href="<?= e(url('pages/familytree/index.php?resident_id=' . $clanLead)) ?>">Open</a>
                                 <?php endif; ?>
                             </td>
                         </tr>

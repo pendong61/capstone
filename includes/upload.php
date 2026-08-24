@@ -146,3 +146,80 @@ function handle_branding_upload(array $file, string $baseName): array
 
     return $result;
 }
+
+function announcement_upload_ready(): bool
+{
+    if (!is_dir(ANNOUNCEMENT_UPLOAD_DIR)) {
+        return @mkdir(ANNOUNCEMENT_UPLOAD_DIR, 0775, true);
+    }
+
+    return is_writable(ANNOUNCEMENT_UPLOAD_DIR);
+}
+
+function handle_announcement_upload(array $file, ?string $existingImage = null): array
+{
+    $result = ['image' => $existingImage, 'errors' => []];
+
+    if (!isset($file['error']) || $file['error'] === UPLOAD_ERR_NO_FILE) {
+        return $result;
+    }
+
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        $result['errors'][] = match ($file['error']) {
+            UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => 'The picture is larger than the size allowed by the server.',
+            UPLOAD_ERR_PARTIAL => 'The picture was only partially uploaded. Please try again.',
+            UPLOAD_ERR_NO_TMP_DIR, UPLOAD_ERR_CANT_WRITE => 'The server could not store the picture. Check the folder permissions.',
+            default => 'The picture could not be uploaded.',
+        };
+        return $result;
+    }
+
+    if (!is_uploaded_file($file['tmp_name'])) {
+        $result['errors'][] = 'The picture upload could not be verified.';
+        return $result;
+    }
+
+    if ($file['size'] > MAX_ANNOUNCEMENT_IMAGE_SIZE) {
+        $result['errors'][] = 'The picture must not be larger than ' . (int) (MAX_ANNOUNCEMENT_IMAGE_SIZE / 1048576) . ' MB.';
+        return $result;
+    }
+
+    $imageInfo = @getimagesize($file['tmp_name']);
+    if ($imageInfo === false || !isset(ALLOWED_PHOTO_TYPES[$imageInfo[2]])) {
+        $result['errors'][] = 'Only JPG, PNG, GIF, and WEBP pictures are accepted.';
+        return $result;
+    }
+
+    if (!announcement_upload_ready()) {
+        $result['errors'][] = 'The upload folder is missing or not writable: uploads/announcements';
+        return $result;
+    }
+
+    $extension = ALLOWED_PHOTO_TYPES[$imageInfo[2]];
+    $filename = 'announcement_' . date('Ymd_His') . '_' . bin2hex(random_bytes(6)) . '.' . $extension;
+    $destination = ANNOUNCEMENT_UPLOAD_DIR . DIRECTORY_SEPARATOR . $filename;
+
+    if (!move_uploaded_file($file['tmp_name'], $destination)) {
+        $result['errors'][] = 'The picture could not be saved to the upload folder.';
+        return $result;
+    }
+
+    @chmod($destination, 0644);
+    delete_announcement_image($existingImage);
+    $result['image'] = $filename;
+
+    return $result;
+}
+
+function delete_announcement_image(?string $image): void
+{
+    if (empty($image)) {
+        return;
+    }
+
+    $path = ANNOUNCEMENT_UPLOAD_DIR . DIRECTORY_SEPARATOR . basename($image);
+
+    if (is_file($path)) {
+        @unlink($path);
+    }
+}

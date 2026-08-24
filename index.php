@@ -44,32 +44,7 @@ $systemDescription = 'The system keeps one centralized registry of every residen
     . 'records, checks those records for logical errors, and turns the registry into ready to print '
     . 'reports and statistics for barangay planning.';
 
-$announcements = [
-    [
-        'category' => 'Ayuda',
-        'title'    => 'Distribution of Financial Assistance',
-        'body'     => 'Qualified residents may claim the financial assistance at the barangay hall from Monday to Friday, eight in the morning until five in the afternoon. Please bring a valid identification card and the certification issued by your purok leader.',
-        'date'     => 'August 18, 2026',
-    ],
-    [
-        'category' => 'Health',
-        'title'    => 'Free Medical and Dental Check-up',
-        'body'     => 'A free medical and dental check-up will be held at the barangay covered court. Senior citizens, persons with disability, and children below twelve years old will be served first. Registration starts at seven in the morning.',
-        'date'     => 'August 15, 2026',
-    ],
-    [
-        'category' => 'Event',
-        'title'    => 'Quarterly Barangay Assembly',
-        'body'     => 'All household heads are requested to attend the quarterly barangay assembly. The agenda includes the budget report, the peace and order plan, and the schedule of the household profiling for every purok.',
-        'date'     => 'August 12, 2026',
-    ],
-    [
-        'category' => 'Advisory',
-        'title'    => 'Ongoing Household Profiling',
-        'body'     => 'Barangay encoders are visiting every purok to update the registry of inhabitants. Please prepare the birth certificates of your family members so that the records and the family tree can be encoded correctly.',
-        'date'     => 'August 8, 2026',
-    ],
-];
+$announcements = announcement_get_published($pdo, 6);
 
 $backgroundUrl = barangay_background_url();
 $logoUrl = barangay_logo_url();
@@ -125,21 +100,32 @@ $panelOpen = ($errorMessage !== '' || !empty($flashMessages)) ? ' open' : '';
             <span>Latest updates from the barangay hall</span>
         </div>
 
-        <div class="announcement-grid">
-            <?php foreach ($announcements as $announcement): ?>
-                <article class="announcement-card">
-                    <span class="announcement-tag tone-<?= e(strtolower($announcement['category'])) ?>"><?= e($announcement['category']) ?></span>
-                    <h3><?= e($announcement['title']) ?></h3>
-                    <p><?= e($announcement['body']) ?></p>
-                    <time><?= e($announcement['date']) ?></time>
-                </article>
-            <?php endforeach; ?>
-        </div>
+        <?php if (empty($announcements)): ?>
+            <p class="announcement-empty">There is no announcement posted at the moment. Please check again soon.</p>
+        <?php else: ?>
+            <div class="announcement-grid">
+                <?php foreach ($announcements as $announcement): ?>
+                    <?php $announcementImage = announcement_image_url($announcement['image']); ?>
+                    <article class="announcement-card<?= $announcementImage !== '' ? ' has-photo' : '' ?>">
+                        <?php if ($announcementImage !== ''): ?>
+                            <div class="announcement-photo">
+                                <img src="<?= e($announcementImage) ?>" alt="<?= e($announcement['title']) ?>" loading="lazy">
+                            </div>
+                        <?php endif; ?>
+                        <div class="announcement-body">
+                            <span class="announcement-tag tone-<?= e(strtolower($announcement['category'])) ?>"><?= e($announcement['category']) ?></span>
+                            <h3><?= e($announcement['title']) ?></h3>
+                            <p><?= e($announcement['body']) ?></p>
+                            <time><?= e(format_date($announcement['published_at'])) ?></time>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
     </section>
 
     <footer class="landing-footer">
         <span><?= e($regionName) ?> &middot; <?= e($municipalityName) ?>, <?= e($provinceName) ?></span>
-        <span><?= e(APP_NAME) ?> version <?= e(APP_VERSION) ?></span>
     </footer>
 </div>
 
@@ -180,7 +166,6 @@ $panelOpen = ($errorMessage !== '' || !empty($flashMessages)) ? ' open' : '';
     </div>
 </div>
 
-<script src="<?= e(url('assets/vendor/bootstrap/bootstrap.bundle.min.js')) ?>"></script>
 <script src="<?= e(url('assets/js/app.js')) ?>"></script>
 </body>
 </html>

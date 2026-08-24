@@ -24,12 +24,20 @@ define('PHOTO_UPLOAD_PATH', 'uploads/residents/');
 define('MAX_PHOTO_SIZE', 2097152);
 define('MAX_BRANDING_SIZE', 6291456);
 
+define('ANNOUNCEMENT_UPLOAD_DIR', APP_ROOT . '/uploads/announcements');
+define('ANNOUNCEMENT_UPLOAD_PATH', 'uploads/announcements/');
+define('MAX_ANNOUNCEMENT_IMAGE_SIZE', 3145728);
+
 const ALLOWED_PHOTO_TYPES = [
     IMAGETYPE_JPEG => 'jpg',
     IMAGETYPE_PNG  => 'png',
     IMAGETYPE_GIF  => 'gif',
     IMAGETYPE_WEBP => 'webp',
 ];
+
+const ANNOUNCEMENT_CATEGORY_OPTIONS = ['Ayuda', 'Health', 'Event', 'Advisory', 'General'];
+
+const ANNOUNCEMENT_STATUS_OPTIONS = ['Published', 'Draft'];
 
 const SEX_OPTIONS = ['Male', 'Female'];
 

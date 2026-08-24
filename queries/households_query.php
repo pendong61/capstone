@@ -6,10 +6,19 @@ function household_build_filter(array $filters): array
     $params = [];
 
     if (!empty($filters['search'])) {
-        $conditions[] = "(h.household_number LIKE :search_number OR h.family_name LIKE :search_family OR h.provincial_address LIKE :search_address)";
-        $params[':search_number'] = '%' . $filters['search'] . '%';
-        $params[':search_family'] = '%' . $filters['search'] . '%';
-        $params[':search_address'] = '%' . $filters['search'] . '%';
+        foreach (search_words($filters['search']) as $index => $word) {
+            $numberParam = ':search_number_' . $index;
+            $familyParam = ':search_family_' . $index;
+            $addressParam = ':search_address_' . $index;
+
+            $conditions[] = "(CONCAT(' ', h.household_number) LIKE $numberParam
+                              OR CONCAT(' ', h.family_name) LIKE $familyParam
+                              OR CONCAT(' ', h.provincial_address) LIKE $addressParam)";
+
+            $params[$numberParam] = search_pattern($word);
+            $params[$familyParam] = search_pattern($word);
+            $params[$addressParam] = search_pattern($word);
+        }
     }
     if (!empty($filters['purok_id'])) {
         $conditions[] = "h.purok_id = :purok_id";

@@ -6,12 +6,21 @@ function resident_build_filter(array $filters): array
     $params = [];
 
     if (!empty($filters['search'])) {
-        $conditions[] = "(CONCAT_WS(' ', r.first_name, r.middle_name, r.last_name, r.suffix) LIKE :search_name
-                          OR r.occupation LIKE :search_occupation
-                          OR h.household_number LIKE :search_household)";
-        $params[':search_name'] = '%' . $filters['search'] . '%';
-        $params[':search_occupation'] = '%' . $filters['search'] . '%';
-        $params[':search_household'] = '%' . $filters['search'] . '%';
+        $words = search_words($filters['search']);
+
+        foreach ($words as $index => $word) {
+            $nameParam = ':search_name_' . $index;
+            $workParam = ':search_work_' . $index;
+            $houseParam = ':search_house_' . $index;
+
+            $conditions[] = "(CONCAT(' ', CONCAT_WS(' ', r.first_name, r.middle_name, r.last_name, r.suffix)) LIKE $nameParam
+                              OR CONCAT(' ', r.occupation) LIKE $workParam
+                              OR CONCAT(' ', h.household_number) LIKE $houseParam)";
+
+            $params[$nameParam] = search_pattern($word);
+            $params[$workParam] = search_pattern($word);
+            $params[$houseParam] = search_pattern($word);
+        }
     }
     if (!empty($filters['purok_id'])) {
         $conditions[] = "h.purok_id = :purok_id";
@@ -308,17 +317,28 @@ function resident_get_options(PDO $pdo, int $excludeId = 0): array
 
 function resident_quick_search(PDO $pdo, string $keyword, int $limit = 12): array
 {
+    $clauses = [];
+    $bindings = [];
+    foreach (search_words($keyword) as $index => $word) {
+        $name = ':keyword_' . $index;
+        $clauses[] = "CONCAT(' ', CONCAT_WS(' ', r.first_name, r.middle_name, r.last_name, r.suffix)) LIKE $name";
+        $bindings[$name] = search_pattern($word);
+    }
+    $where = $clauses ? implode(' AND ', $clauses) : '1 = 1';
+
     $sql = "SELECT r.resident_id, r.first_name, r.middle_name, r.last_name, r.suffix, r.sex,
                    TIMESTAMPDIFF(YEAR, r.birthdate, CURDATE()) AS age,
                    h.household_number, p.purok_name
             FROM residents r
             LEFT JOIN households h ON h.household_id = r.household_id
             LEFT JOIN puroks p ON p.purok_id = h.purok_id
-            WHERE CONCAT_WS(' ', r.first_name, r.middle_name, r.last_name) LIKE :keyword
+            WHERE $where
             ORDER BY r.last_name ASC
             LIMIT :row_limit";
     $statement = $pdo->prepare($sql);
-    $statement->bindValue(':keyword', '%' . $keyword . '%');
+    foreach ($bindings as $name => $value) {
+        $statement->bindValue($name, $value);
+    }
     $statement->bindValue(':row_limit', $limit, PDO::PARAM_INT);
     $statement->execute();
     return $statement->fetchAll();

@@ -155,7 +155,22 @@ function stats_registration_trend(PDO $pdo, int $months = 12): array
     $statement = $pdo->prepare($sql);
     $statement->bindValue(':months', $months, PDO::PARAM_INT);
     $statement->execute();
-    return $statement->fetchAll();
+
+    $counts = [];
+    foreach ($statement->fetchAll() as $row) {
+        $counts[$row['period']] = (int) $row['total'];
+    }
+
+    $series = [];
+    for ($step = $months - 1; $step >= 0; $step--) {
+        $period = date('Y-m', strtotime('first day of -' . $step . ' month'));
+        $series[] = [
+            'period' => $period,
+            'total'  => $counts[$period] ?? 0,
+        ];
+    }
+
+    return $series;
 }
 
 function stats_household_size_distribution(PDO $pdo): array

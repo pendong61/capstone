@@ -1,3 +1,5 @@
 uploads/residents/*
 !uploads/residents/.gitkeep
 !uploads/residents/.htaccess
+cache/*
+!cache/.htaccess

@@ -2,6 +2,7 @@ CREATE DATABASE IF NOT EXISTS `Capstone` DEFAULT CHARACTER SET utf8mb4 COLLATE u
 USE `Capstone`;
 
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS `announcements`;
 DROP TABLE IF EXISTS `audit_logs`;
 DROP TABLE IF EXISTS `relationships`;
 DROP TABLE IF EXISTS `residents`;
@@ -138,6 +139,24 @@ CREATE TABLE `audit_logs` (
   KEY `idx_log_user` (`user_id`),
   KEY `idx_log_created` (`created_at`),
   CONSTRAINT `fk_log_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `announcements` (
+  `announcement_id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `title`           VARCHAR(150) NOT NULL,
+  `category`        ENUM('Ayuda','Health','Event','Advisory','General') NOT NULL DEFAULT 'General',
+  `body`            TEXT NOT NULL,
+  `image`           VARCHAR(255) DEFAULT NULL,
+  `status`          ENUM('Published','Draft') NOT NULL DEFAULT 'Published',
+  `published_at`    DATE NOT NULL,
+  `posted_by`       INT UNSIGNED DEFAULT NULL,
+  `created_at`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`announcement_id`),
+  KEY `idx_announcement_status` (`status`),
+  KEY `idx_announcement_published` (`published_at`),
+  KEY `fk_announcement_user` (`posted_by`),
+  CONSTRAINT `fk_announcement_user` FOREIGN KEY (`posted_by`) REFERENCES `users` (`user_id`) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE `system_settings` (

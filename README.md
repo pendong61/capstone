@@ -106,6 +106,8 @@ capstone/
 ├── database/
 │   ├── schema.sql                  Database, tables, indexes, default users, default puroks
 │   ├── seed.sql                    Sample residents, households, and relationships for testing
+│   ├── schema_online.sql           Same as schema.sql without CREATE DATABASE, for free hosting
+│   ├── seed_online.sql             Same as seed.sql without USE, for free hosting
 │   └── migration_add_photo.sql     Adds the photo column to an existing database
 │
 ├── includes/
@@ -379,7 +381,69 @@ because resident photographs are personal data that should not be published in a
 
 ---
 
-## 9. Troubleshooting
+## 9. Free Online Hosting
+
+The system runs on any shared host that offers PHP 8 and MySQL. It was tested on a free
+InfinityFree account, but the steps are the same on AwardSpace or any cPanel host.
+
+### Step 1 - Create the hosting account
+
+Sign up at `infinityfree.com`, create a site, and take note of the free subdomain that is issued
+(for example `barangay-biruar.great-site.net`).
+
+### Step 2 - Create the database
+
+In the control panel open **MySQL Databases** and create one. The panel then shows four values that
+are different from the XAMPP ones:
+
+| Value | Example |
+| --- | --- |
+| Hostname | `sql203.infinityfree.com` |
+| Database name | `if0_39281746_capstone` |
+| Username | `if0_39281746` |
+| Password | the one chosen during sign-up |
+
+### Step 3 - Import the online SQL files
+
+Free hosts do not allow `CREATE DATABASE`, so import these two files instead of the XAMPP ones:
+
+1. `database/schema_online.sql`
+2. `database/seed_online.sql`
+
+They are identical to `schema.sql` and `seed.sql` with the `CREATE DATABASE` and `USE` lines removed.
+Open **phpMyAdmin** from the control panel, click the database that was created, then import the
+schema first and the seed second.
+
+### Step 4 - Point the system at the new database
+
+Edit `config/database.php` and replace the four values at the top with the ones from Step 2:
+
+```php
+$servername = "sql203.infinityfree.com";
+$username   = "if0_39281746";
+$password   = "the database password";
+$db_name    = "if0_39281746_capstone";
+```
+
+### Step 5 - Upload the files
+
+Open **File Manager** (or connect with FileZilla over FTP), enter the `htdocs` folder, and upload the
+project so that `index.php` sits directly inside `htdocs`. Uploading the zip and extracting it in the
+File Manager is far faster than uploading file by file.
+
+Give the `uploads/residents` folder write permission (`755`) so resident photos can still be saved.
+
+### Step 6 - Secure the deployment
+
+The moment the site is reachable from the internet, sign in and change both default accounts under
+**User Accounts**. Leaving `admin/admin123` on a public site exposes the whole registry.
+
+Free hosting is suitable for a defense demonstration. For real barangay records, use hosting that the
+local government controls, enable HTTPS, and keep the registry behind an account per encoder.
+
+---
+
+## 10. Troubleshooting
 
 | Problem | Solution |
 |---------|----------|

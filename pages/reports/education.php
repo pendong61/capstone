@@ -2,12 +2,22 @@
 require_once __DIR__ . '/../../includes/bootstrap.php';
 auth_require_login();
 
-$summary = stats_population_summary($pdo);
-$educationData = stats_by_education($pdo);
-$educationGroups = stats_education_level_groups($pdo);
-$employmentData = stats_by_employment($pdo);
-$schoolData = stats_school_enrollment($pdo);
-$youthData = stats_youth_classification($pdo);
+$panel = cache_remember($pdo, 'education', static fn () => [
+    'summary'    => stats_population_summary($pdo),
+    'education'  => stats_by_education($pdo),
+    'groups'     => stats_education_level_groups($pdo),
+    'employment' => stats_by_employment($pdo),
+    'school'     => stats_school_enrollment($pdo),
+    'youth'      => stats_youth_classification($pdo),
+    'residents'  => resident_get_filtered($pdo, ['search' => ''], 200, 0),
+]);
+
+$summary = $panel['summary'];
+$educationData = $panel['education'];
+$educationGroups = $panel['groups'];
+$employmentData = $panel['employment'];
+$schoolData = $panel['school'];
+$youthData = $panel['youth'];
 
 $totalPopulation = (int) ($summary['total_population'] ?? 0);
 
@@ -43,7 +53,7 @@ foreach ($groupLabels as $key => $label) {
     $groupValues[$label] = (int) ($educationGroups[$key] ?? 0);
 }
 
-$outOfSchoolYouth = resident_get_filtered($pdo, ['search' => ''], 200, 0);
+$outOfSchoolYouth = $panel['residents'];
 $outOfSchoolList = array_values(array_filter($outOfSchoolYouth, static function ($resident) {
     return $resident['youth_classification'] === 'OSY';
 }));

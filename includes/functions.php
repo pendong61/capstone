@@ -366,3 +366,32 @@ function relationship_degree_label(int $degree): string
         default => 'Extended Family',
     };
 }
+
+function search_words(string $keyword): array
+{
+    $clean = str_replace(['.', ',', ';', '-'], ' ', $keyword);
+    $words = preg_split('/\s+/u', trim($clean), -1, PREG_SPLIT_NO_EMPTY);
+
+    if ($words === false || empty($words)) {
+        $fallback = trim($keyword);
+        return $fallback === '' ? [] : [$fallback];
+    }
+
+    return array_slice($words, 0, 6);
+}
+
+function search_pattern(string $word): string
+{
+    return mb_strlen($word) === 1 ? '% ' . $word . '%' : '%' . $word . '%';
+}
+
+function text_preview(string $text, int $length = 120): string
+{
+    $clean = trim(preg_replace('/\s+/u', ' ', $text));
+
+    if (mb_strlen($clean) <= $length) {
+        return $clean;
+    }
+
+    return mb_substr($clean, 0, $length - 1) . '…';
+}

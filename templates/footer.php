@@ -4,13 +4,8 @@ if (!defined('APP_NAME')) {
 }
 ?>
         </main>
-        <footer class="app-footer no-print">
-            <span><?= e(APP_NAME) ?> version <?= e(APP_VERSION) ?></span>
-            <span><?= e(APP_TAGLINE) ?></span>
-        </footer>
     </div>
 </div>
-<script src="<?= e(url('assets/vendor/bootstrap/bootstrap.bundle.min.js')) ?>"></script>
 <?php if (!empty($useCharts)): ?>
     <script src="<?= e(url('assets/vendor/chartjs/chart.umd.min.js')) ?>"></script>
     <script src="<?= e(url('assets/js/charts.js')) ?>"></script>

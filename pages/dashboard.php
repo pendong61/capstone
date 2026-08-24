@@ -2,22 +2,39 @@
 require_once __DIR__ . '/../includes/bootstrap.php';
 auth_require_login();
 
-$summary = stats_population_summary($pdo);
-$sexData = stats_by_sex($pdo);
-$ageData = stats_age_distribution($pdo);
-$employmentData = stats_by_employment($pdo);
-$purokData = stats_by_purok($pdo);
-$trendData = stats_registration_trend($pdo, 12);
-$educationGroups = stats_education_level_groups($pdo);
-$recentResidents = resident_recent($pdo, 6);
-$recentActivity = audit_log_recent($pdo, 7);
-$averageHouseholdSize = stats_average_household_size($pdo);
-$dependency = stats_dependency_ratio($pdo);
+$panel = cache_remember($pdo, 'dashboard', static function () use ($pdo) {
+    $engine = family_tree_engine($pdo);
 
-$engine = family_tree_engine($pdo);
-$treeStats = $engine->statistics();
-$issues = analysis_run_full_check($pdo, $engine);
-$issueSummary = analysis_summarize($issues);
+    return [
+        'summary'      => stats_population_summary($pdo),
+        'sex'          => stats_by_sex($pdo),
+        'age'          => stats_age_distribution($pdo),
+        'employment'   => stats_by_employment($pdo),
+        'purok'        => stats_by_purok($pdo),
+        'trend'        => stats_registration_trend($pdo, 12),
+        'education'    => stats_education_level_groups($pdo),
+        'recent'       => resident_recent($pdo, 6),
+        'household'    => stats_average_household_size($pdo),
+        'dependency'   => stats_dependency_ratio($pdo),
+        'tree'         => $engine->statistics(),
+        'issueSummary' => analysis_summarize(analysis_run_full_check($pdo, $engine)),
+    ];
+});
+
+$summary = $panel['summary'];
+$sexData = $panel['sex'];
+$ageData = $panel['age'];
+$employmentData = $panel['employment'];
+$purokData = $panel['purok'];
+$trendData = $panel['trend'];
+$educationGroups = $panel['education'];
+$recentResidents = $panel['recent'];
+$averageHouseholdSize = $panel['household'];
+$dependency = $panel['dependency'];
+$treeStats = $panel['tree'];
+$issueSummary = $panel['issueSummary'];
+
+$recentActivity = audit_log_recent($pdo, 7);
 
 $totalPopulation = (int) ($summary['total_population'] ?? 0);
 $studying = 0;

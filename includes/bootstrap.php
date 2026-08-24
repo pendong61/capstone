@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/cache.php';
 
 require_once __DIR__ . '/../queries/users_query.php';
 require_once __DIR__ . '/../queries/puroks_query.php';
@@ -13,6 +14,7 @@ require_once __DIR__ . '/../queries/family_tree_query.php';
 require_once __DIR__ . '/../queries/statistics_query.php';
 require_once __DIR__ . '/../queries/audit_logs_query.php';
 require_once __DIR__ . '/../queries/settings_query.php';
+require_once __DIR__ . '/../queries/announcements_query.php';
 
 require_once __DIR__ . '/audit.php';
 require_once __DIR__ . '/validation.php';

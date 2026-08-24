@@ -40,6 +40,9 @@ function nav_state(string $needle): string
     <a class="sidebar-link <?= nav_state('/analyzer.php') ?>" href="<?= e(url('pages/familytree/analyzer.php')) ?>">Relationship Analyzer</a>
     <a class="sidebar-link <?= nav_state('/validation.php') ?>" href="<?= e(url('pages/familytree/validation.php')) ?>">Data Validation</a>
 
+    <div class="nav-section-label">Barangay Information</div>
+    <a class="sidebar-link <?= nav_state('/announcements/') ?>" href="<?= e(url('pages/announcements/index.php')) ?>">Announcements</a>
+
     <div class="nav-section-label">Reports</div>
     <a class="sidebar-link <?= nav_state('/reports/index.php') ?>" href="<?= e(url('pages/reports/index.php')) ?>">Statistical Reports</a>
     <a class="sidebar-link <?= nav_state('/reports/education.php') ?>" href="<?= e(url('pages/reports/education.php')) ?>">Education and Work</a>
