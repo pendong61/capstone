@@ -325,6 +325,221 @@
         });
     }
 
+    function initLinkPicker() {
+        var payload = document.getElementById("residentPickerData");
+        if (!payload) {
+            return;
+        }
+
+        var people = [];
+        try {
+            people = JSON.parse(payload.textContent) || [];
+        } catch (error) {
+            return;
+        }
+
+        var lastNameField = document.getElementById("last_name");
+        var middleNameField = document.getElementById("middle_name");
+        var birthdateField = document.getElementById("birthdate");
+        var sexField = document.getElementById("sex");
+
+        function fieldValue(field) {
+            return field && field.value ? field.value.trim().toLowerCase() : "";
+        }
+
+        function currentAge() {
+            if (!birthdateField || !birthdateField.value) {
+                return null;
+            }
+            var born = new Date(birthdateField.value);
+            if (isNaN(born.getTime())) {
+                return null;
+            }
+            var now = new Date();
+            var age = now.getFullYear() - born.getFullYear();
+            var month = now.getMonth() - born.getMonth();
+            if (month < 0 || (month === 0 && now.getDate() < born.getDate())) {
+                age--;
+            }
+            return age;
+        }
+
+        function words(text) {
+            return text.replace(/[.,;-]/g, " ").split(/\s+/).filter(Boolean);
+        }
+
+        function matches(person, terms) {
+            var haystack = " " + person.name.toLowerCase();
+            return terms.every(function (term) {
+                return haystack.indexOf(term.length === 1 ? " " + term : term) !== -1;
+            });
+        }
+
+        function suggested(role, sex) {
+            var age = currentAge();
+            var surname = fieldValue(lastNameField);
+            var middle = fieldValue(middleNameField);
+
+            return people.filter(function (person) {
+                if (sex && person.sex !== sex) {
+                    return false;
+                }
+                if (role === "father") {
+                    return surname !== "" && person.last === surname && (age === null || person.age - age >= 12);
+                }
+                if (role === "mother") {
+                    if (middle === "" || (person.middle !== middle && person.last !== middle)) {
+                        return false;
+                    }
+                    return age === null || person.age - age >= 12;
+                }
+                if (role === "spouse") {
+                    var mine = sexField && sexField.value ? sexField.value : "";
+                    if (mine && person.sex === mine) {
+                        return false;
+                    }
+                    return age !== null && Math.abs(person.age - age) <= 20;
+                }
+                return false;
+            }).slice(0, 6);
+        }
+
+        document.querySelectorAll("[data-rpicker]").forEach(function (picker) {
+            var hidden = picker.querySelector("input[type=hidden]");
+            var input = picker.querySelector(".rpicker-input");
+            var menu = picker.querySelector(".rpicker-menu");
+            var clear = picker.querySelector("[data-rpicker-clear]");
+            var role = picker.getAttribute("data-rpicker-role");
+            var sex = picker.getAttribute("data-rpicker-sex") || "";
+
+            function pool() {
+                return sex ? people.filter(function (person) { return person.sex === sex; }) : people;
+            }
+
+            function close() {
+                menu.hidden = true;
+            }
+
+            function choose(person) {
+                hidden.value = person.id;
+                input.value = person.name;
+                picker.classList.add("is-chosen");
+                clear.hidden = false;
+                close();
+            }
+
+            function reset() {
+                hidden.value = "";
+                input.value = "";
+                picker.classList.remove("is-chosen");
+                clear.hidden = true;
+            }
+
+            function heading(text) {
+                var head = document.createElement("div");
+                head.className = "rpicker-head";
+                head.textContent = text;
+                return head;
+            }
+
+            function row(person, tone) {
+                var item = document.createElement("button");
+                item.type = "button";
+                item.className = "rpicker-item" + (tone ? " " + tone : "");
+
+                var name = document.createElement("span");
+                name.className = "rpicker-name";
+                name.textContent = person.name;
+
+                var meta = document.createElement("span");
+                meta.className = "rpicker-meta";
+                meta.textContent = person.sex.charAt(0) + " | " + person.age + " yrs" +
+                    (person.house ? " | " + person.house : "");
+
+                item.appendChild(name);
+                item.appendChild(meta);
+                item.addEventListener("mousedown", function (event) {
+                    event.preventDefault();
+                    choose(person);
+                });
+                return item;
+            }
+
+            function render() {
+                var terms = words(input.value.trim().toLowerCase());
+                menu.innerHTML = "";
+
+                if (terms.length === 0) {
+                    var likely = suggested(role, sex);
+                    if (likely.length) {
+                        menu.appendChild(heading("Suggested from the name entered above"));
+                        likely.forEach(function (person) {
+                            menu.appendChild(row(person, "is-suggested"));
+                        });
+                    }
+                    menu.appendChild(heading(likely.length ? "All residents" : "Type a name, or pick below"));
+                    pool().slice(0, 20).forEach(function (person) {
+                        menu.appendChild(row(person, ""));
+                    });
+                    menu.hidden = false;
+                    return;
+                }
+
+                var found = pool().filter(function (person) {
+                    return matches(person, terms);
+                }).slice(0, 25);
+
+                if (found.length === 0) {
+                    var empty = document.createElement("div");
+                    empty.className = "rpicker-empty";
+                    empty.textContent = "No resident matched that name.";
+                    menu.appendChild(empty);
+                } else {
+                    found.forEach(function (person) {
+                        menu.appendChild(row(person, ""));
+                    });
+                }
+                menu.hidden = false;
+            }
+
+            if (hidden.value) {
+                people.forEach(function (person) {
+                    if (String(person.id) === String(hidden.value)) {
+                        input.value = person.name;
+                        picker.classList.add("is-chosen");
+                        clear.hidden = false;
+                    }
+                });
+            }
+
+            input.addEventListener("focus", render);
+            input.addEventListener("input", function () {
+                hidden.value = "";
+                picker.classList.remove("is-chosen");
+                clear.hidden = input.value === "";
+                render();
+            });
+            input.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    close();
+                }
+            });
+            input.addEventListener("blur", function () {
+                window.setTimeout(function () {
+                    if (!hidden.value) {
+                        input.value = "";
+                        clear.hidden = true;
+                    }
+                    close();
+                }, 150);
+            });
+            clear.addEventListener("click", function () {
+                reset();
+                input.focus();
+            });
+        });
+    }
+
     document.addEventListener("DOMContentLoaded", function () {
         initSidebar();
         initConfirmations();
@@ -337,6 +552,7 @@
         initPrint();
         initFormGuard();
         initResidentPicker();
+        initLinkPicker();
         initSigninOverlay();
         initThemeToggle();
     });

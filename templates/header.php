@@ -18,7 +18,7 @@ $flashMessages = get_flash();
     <title><?= e($pageTitle) ?> | <?= e(APP_SHORT_NAME) ?></title>
     <script>(function () { try { var t = window.localStorage.getItem('bdps-theme'); if (t === 'dark' || t === 'light') { document.documentElement.setAttribute('data-theme', t); } } catch (e) {} })();</script>
     <link href="<?= e(url('assets/vendor/bootstrap/bootstrap.min.css')) ?>" rel="stylesheet">
-    <link href="<?= e(url('assets/css/style.css')) ?>" rel="stylesheet">
+    <link href="<?= e(asset_url('assets/css/style.css')) ?>" rel="stylesheet">
 </head>
 <body>
 <div class="app-shell">

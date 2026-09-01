@@ -39,11 +39,6 @@ $systemTitle = 'Barangay Demographic Profiling System';
 $systemSubtitle = 'A web-based demographic profiling system with automated family tree generation '
     . 'and relationship analysis for ' . $barangayName . ', ' . $municipalityName . ', ' . $provinceName . '.';
 
-$systemDescription = 'The system keeps one centralized registry of every resident and household in the '
-    . 'barangay. It builds the family tree of a clan on its own from the encoded parent and spouse '
-    . 'records, checks those records for logical errors, and turns the registry into ready to print '
-    . 'reports and statistics for barangay planning.';
-
 $announcements = announcement_get_published($pdo, 6);
 
 $backgroundUrl = barangay_background_url();
@@ -58,7 +53,7 @@ $panelOpen = ($errorMessage !== '' || !empty($flashMessages)) ? ' open' : '';
     <title>Sign in | <?= e(APP_SHORT_NAME) ?></title>
     <script>(function () { try { var t = window.localStorage.getItem('bdps-theme'); if (t === 'dark' || t === 'light') { document.documentElement.setAttribute('data-theme', t); } } catch (e) {} })();</script>
     <link href="<?= e(url('assets/vendor/bootstrap/bootstrap.min.css')) ?>" rel="stylesheet">
-    <link href="<?= e(url('assets/css/style.css')) ?>" rel="stylesheet">
+    <link href="<?= e(asset_url('assets/css/style.css')) ?>" rel="stylesheet">
 </head>
 <body class="landing-body">
 
@@ -87,7 +82,6 @@ $panelOpen = ($errorMessage !== '' || !empty($flashMessages)) ? ' open' : '';
         <span class="landing-eyebrow"><?= e($regionName) ?></span>
         <h1 class="landing-title"><?= e($systemTitle) ?></h1>
         <p class="landing-subtitle"><?= e($systemSubtitle) ?></p>
-        <p class="landing-description"><?= e($systemDescription) ?></p>
         <div class="landing-actions">
             <button class="landing-btn primary" type="button" data-open-signin>Sign in to the system</button>
             <a class="landing-btn ghost" href="#announcements">Read announcements</a>
@@ -166,6 +160,6 @@ $panelOpen = ($errorMessage !== '' || !empty($flashMessages)) ? ' open' : '';
     </div>
 </div>
 
-<script src="<?= e(url('assets/js/app.js')) ?>"></script>
+<script src="<?= e(asset_url('assets/js/app.js')) ?>"></script>
 </body>
 </html>

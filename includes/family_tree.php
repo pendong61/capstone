@@ -7,6 +7,8 @@ class FamilyTreeEngine
     private array $childrenOf = [];
     private array $spousesOf = [];
     private array $recordedSiblings = [];
+    private array $stepParentsOf = [];
+    private array $stepChildrenOf = [];
 
     public function __construct(array $nodes, array $edges)
     {
@@ -24,6 +26,10 @@ class FamilyTreeEngine
                 case 'Parent':
                     $this->parentsOf[$relative][] = $person;
                     $this->childrenOf[$person][] = $relative;
+                    break;
+                case 'Step-Parent':
+                    $this->stepParentsOf[$relative][] = $person;
+                    $this->stepChildrenOf[$person][] = $relative;
                     break;
                 case 'Spouse':
                     $this->spousesOf[$person][] = $relative;
@@ -48,6 +54,22 @@ class FamilyTreeEngine
         foreach ($this->recordedSiblings as $key => $value) {
             $this->recordedSiblings[$key] = array_values(array_unique($value));
         }
+        foreach ($this->stepParentsOf as $key => $value) {
+            $this->stepParentsOf[$key] = array_values(array_unique($value));
+        }
+        foreach ($this->stepChildrenOf as $key => $value) {
+            $this->stepChildrenOf[$key] = array_values(array_unique($value));
+        }
+    }
+
+    public function stepParentIds(int $residentId): array
+    {
+        return $this->stepParentsOf[$residentId] ?? [];
+    }
+
+    public function stepChildIds(int $residentId): array
+    {
+        return $this->stepChildrenOf[$residentId] ?? [];
     }
 
     public function exists(int $residentId): bool
@@ -203,12 +225,19 @@ class FamilyTreeEngine
         $node['children'] = [];
         if ($depth < $maxDepth) {
             $childIds = $this->childIds($residentId);
+            $stepIds = $this->stepChildIds($residentId);
+
             foreach ($this->spouseIds($residentId) as $spouseId) {
                 foreach ($this->childIds($spouseId) as $spouseChildId) {
-                    $childIds[] = $spouseChildId;
+                    if (!in_array($spouseChildId, $childIds, true)) {
+                        $stepIds[] = $spouseChildId;
+                    }
                 }
             }
+
             $childIds = array_values(array_unique($childIds));
+            $stepIds = array_values(array_diff(array_unique($stepIds), $childIds));
+            $childIds = array_merge($childIds, $stepIds);
             usort($childIds, fn($first, $second) => strcmp(
                 $this->nodes[$first]['birthdate'] ?? '',
                 $this->nodes[$second]['birthdate'] ?? ''
@@ -217,6 +246,7 @@ class FamilyTreeEngine
             foreach ($childIds as $childId) {
                 $childNode = $this->buildDescendantTree($childId, $maxDepth, $depth + 1, $visited);
                 if ($childNode !== null) {
+                    $childNode['step'] = in_array($childId, $stepIds, true);
                     $node['children'][] = $childNode;
                 }
             }
@@ -376,6 +406,16 @@ class FamilyTreeEngine
 
         if (!$this->exists($fromId) || !$this->exists($toId)) {
             return $this->result('Unknown', 'none', -1, 'One of the residents no longer exists in the registry.');
+        }
+
+        if (in_array($toId, $this->stepParentIds($fromId), true)) {
+            $label = $this->nodes[$fromId]['sex'] === 'Male' ? 'Step-Son' : 'Step-Daughter';
+            return $this->result($label, 'affinal', 1, 'Recorded as a step relationship, not a blood relationship.');
+        }
+
+        if (in_array($toId, $this->stepChildIds($fromId), true)) {
+            $label = $this->nodes[$fromId]['sex'] === 'Male' ? 'Step-Father' : 'Step-Mother';
+            return $this->result($label, 'affinal', 1, 'Recorded as a step relationship, not a blood relationship.');
         }
 
         if (in_array($toId, $this->spouseIds($fromId), true)) {

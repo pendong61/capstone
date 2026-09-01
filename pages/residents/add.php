@@ -36,11 +36,14 @@ if (is_post()) {
                 $engine = new FamilyTreeEngine(family_tree_fetch_nodes($pdo), family_tree_fetch_edges($pdo));
                 $linkMessages = [];
 
-                foreach ([['id' => $fatherId, 'type' => 'Parent'], ['id' => $motherId, 'type' => 'Parent']] as $link) {
+                $fatherLink = post_value('father_link', 'Parent') === 'Step-Parent' ? 'Step-Parent' : 'Parent';
+                $motherLink = post_value('mother_link', 'Parent') === 'Step-Parent' ? 'Step-Parent' : 'Parent';
+
+                foreach ([['id' => $fatherId, 'type' => $fatherLink], ['id' => $motherId, 'type' => $motherLink]] as $link) {
                     if ($link['id'] <= 0) {
                         continue;
                     }
-                    $check = analysis_validate_new_relationship($engine, $link['id'], $residentId, 'Parent');
+                    $check = analysis_validate_new_relationship($engine, $link['id'], $residentId, $link['type']);
                     if (!empty($check['errors'])) {
                         $linkMessages[] = implode(' ', $check['errors']);
                         continue;
@@ -48,23 +51,26 @@ if (is_post()) {
                     relationship_create($pdo, [
                         'person_id'         => $link['id'],
                         'relative_id'       => $residentId,
-                        'relationship_type' => 'Parent',
+                        'relationship_type' => $link['type'],
                         'created_by'        => auth_id(),
                     ]);
                 }
 
-                if ($spouseId > 0) {
-                    $check = analysis_validate_new_relationship($engine, $residentId, $spouseId, 'Spouse');
+                foreach ([$spouseId, post_int('spouse_id_two')] as $partnerId) {
+                    if ($partnerId <= 0) {
+                        continue;
+                    }
+                    $check = analysis_validate_new_relationship($engine, $residentId, $partnerId, 'Spouse');
                     if (!empty($check['errors'])) {
                         $linkMessages[] = implode(' ', $check['errors']);
-                    } else {
-                        relationship_create($pdo, [
-                            'person_id'         => $residentId,
-                            'relative_id'       => $spouseId,
-                            'relationship_type' => 'Spouse',
-                            'created_by'        => auth_id(),
-                        ]);
+                        continue;
                     }
+                    relationship_create($pdo, [
+                        'person_id'         => $residentId,
+                        'relative_id'       => $partnerId,
+                        'relationship_type' => 'Spouse',
+                        'created_by'        => auth_id(),
+                    ]);
                 }
 
                 audit_log($pdo, 'Residents', 'Create', 'Registered resident ' . resident_full_name($validation['data']) . ' with record ID ' . $residentId . '.');

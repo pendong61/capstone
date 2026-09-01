@@ -137,7 +137,7 @@ include APP_ROOT . '/templates/header.php';
         <div class="panel-header">
             <div>
                 <h3>Family Tree Diagram</h3>
-                <p><?= e($modeDescriptions[$mode] ?? '') ?> Drag to move the diagram and scroll to zoom. Click a card to open the profile.</p>
+                <p><?= e($modeDescriptions[$mode] ?? '') ?> Move the diagram by dragging it, by sliding two fingers on the trackpad, by clicking the arrow pad, or by pressing the arrow keys while the pointer is over the diagram. Hold Shift with an arrow key to move farther. Press plus or minus to zoom and zero to fit everyone, or use the buttons above. Click a card to open the profile.</p>
             </div>
             <a class="btn btn-outline-line btn-sm no-print" href="<?= e(url('pages/residents/view.php?id=' . $residentId)) ?>">Open profile</a>
         </div>
@@ -146,12 +146,24 @@ include APP_ROOT . '/templates/header.php';
                 <div class="tree-toolbar no-print">
                     <button type="button" id="treeZoomIn">Zoom in</button>
                     <button type="button" id="treeZoomOut">Zoom out</button>
+                    <button type="button" id="treeFit">Fit all</button>
                     <button type="button" id="treeReset">Reset</button>
+                </div>
+                <div class="tree-pad no-print">
+                    <button type="button" id="treePanUp" aria-label="Move up">&#9650;</button>
+                    <div>
+                        <button type="button" id="treePanLeft" aria-label="Move left">&#9664;</button>
+                        <button type="button" id="treePanRight" aria-label="Move right">&#9654;</button>
+                    </div>
+                    <button type="button" id="treePanDown" aria-label="Move down">&#9660;</button>
                 </div>
                 <div class="tree-legend">
                     <span class="legend-dot" style="background: #1d4ed8;"></span> Male
                     <span class="legend-dot ms-3" style="background: #b23a5f;"></span> Female
-                    <span class="legend-dot ms-3" style="background: #b8860f;"></span> Marriage link
+                    <span class="legend-dot ms-3" style="background: #b8860f;"></span> First marriage
+                    <span class="legend-dot ms-3" style="background: #0e7490;"></span> Second marriage
+                    <span class="legend-dot ms-3" style="background: #b23a5f;"></span> Third marriage
+                    <span class="legend-dot ms-3" style="background: #7c3aed;"></span> Step relationship
                     <span class="ms-3">Each card shows its relationship to <strong><?= e(resident_full_name($selected)) ?></strong></span>
                 </div>
                 <div id="treeCanvas" style="min-height: 540px;"></div>

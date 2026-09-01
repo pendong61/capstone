@@ -263,12 +263,22 @@
         var height = (maxY - minY) + padding * 2;
 
         container.innerHTML = "";
+
+        function stageSize() {
+            return {
+                width: Math.max(container.clientWidth || 0, 320),
+                height: Math.max(container.clientHeight || 0, 420)
+            };
+        }
+
+        var stage = stageSize();
         var svg = createElement("svg", {
             id: "familyTreeCanvas",
             xmlns: SVG_NS,
             width: "100%",
             height: "100%",
-            viewBox: "0 0 " + Math.max(width, 600) + " " + Math.max(height, 400)
+            preserveAspectRatio: "xMidYMid meet",
+            viewBox: "0 0 " + stage.width + " " + stage.height
         });
 
         defsLayer = createElement("defs", {});
@@ -293,7 +303,7 @@
                 var spouseX = baseX + (index + 1) * (NODE_WIDTH + SPOUSE_GAP);
                 var lineY = baseY + NODE_HEIGHT / 2;
                 linkLayer.appendChild(createElement("path", {
-                    "class": "tree-link spouse-link",
+                    "class": "tree-link spouse-link spouse-link-" + Math.min(index + 1, 4),
                     d: "M " + (spouseX - SPOUSE_GAP) + " " + lineY + " L " + spouseX + " " + lineY
                 }));
                 nodeLayer.appendChild(buildCard(spouse, spouseX, baseY, options, "spouse-card"));
@@ -307,14 +317,14 @@
                 var endX = child.x + offsetX;
                 var endY = invert ? child.y + offsetY + NODE_HEIGHT : child.y + offsetY;
                 linkLayer.appendChild(createElement("path", {
-                    "class": "tree-link",
+                    "class": "tree-link" + (child.step ? " step-link" : ""),
                     d: connector(startX, startY, endX, endY)
                 }));
             });
         });
 
         container.appendChild(svg);
-        enableInteractions(svg, viewport);
+        enableInteractions(svg, viewport, viewport);
     }
 
     function normaliseAncestors(node) {
@@ -322,7 +332,10 @@
         (node.children || []).forEach(normaliseAncestors);
     }
 
-    function enableInteractions(svg, viewport) {
+    function enableInteractions(svg, viewport, content) {
+        var MIN_SCALE = 0.04;
+        var MAX_SCALE = 3;
+
         var scale = 1;
         var translateX = 0;
         var translateY = 0;
@@ -331,10 +344,58 @@
         var startY = 0;
 
         function apply() {
-            viewport.setAttribute("transform", "translate(" + translateX + "," + translateY + ") scale(" + scale + ")");
+            viewport.setAttribute("transform",
+                "translate(" + translateX + "," + translateY + ") scale(" + scale + ")");
+        }
+
+        function clampScale(value) {
+            return Math.min(MAX_SCALE, Math.max(MIN_SCALE, value));
+        }
+
+        function svgPoint(event) {
+            var box = svg.getBoundingClientRect();
+            var view = svg.viewBox.baseVal;
+            if (!view || !view.width || !box.width) {
+                return { x: 0, y: 0 };
+            }
+            return {
+                x: (event.clientX - box.left) * (view.width / box.width),
+                y: (event.clientY - box.top) * (view.height / box.height)
+            };
+        }
+
+        function zoomAt(point, factor) {
+            var next = clampScale(scale * factor);
+            if (next === scale) {
+                return;
+            }
+            translateX = point.x - (point.x - translateX) * (next / scale);
+            translateY = point.y - (point.y - translateY) * (next / scale);
+            scale = next;
+            apply();
+        }
+
+        function zoomCentre(factor) {
+            var view = svg.viewBox.baseVal;
+            zoomAt({ x: view.width / 2, y: view.height / 2 }, factor);
+        }
+
+        function fit() {
+            var view = svg.viewBox.baseVal;
+            var box = content.getBBox();
+            if (!box.width || !box.height) {
+                return;
+            }
+            scale = clampScale(Math.min(view.width / box.width, view.height / box.height) * 0.92);
+            translateX = (view.width - box.width * scale) / 2 - box.x * scale;
+            translateY = (view.height - box.height * scale) / 2 - box.y * scale;
+            apply();
         }
 
         svg.addEventListener("mousedown", function (event) {
+            if (event.button !== 0) {
+                return;
+            }
             dragging = true;
             svg.classList.add("dragging");
             startX = event.clientX - translateX;
@@ -357,35 +418,120 @@
 
         svg.addEventListener("wheel", function (event) {
             event.preventDefault();
-            var factor = event.deltaY < 0 ? 1.12 : 0.89;
-            scale = Math.min(2.6, Math.max(0.28, scale * factor));
+
+            if (event.ctrlKey || event.metaKey) {
+                zoomAt(svgPoint(event), Math.exp(-event.deltaY * 0.0035));
+                return;
+            }
+
+            translateX -= event.deltaX;
+            translateY -= event.deltaY;
             apply();
         }, { passive: false });
 
-        var zoomIn = document.getElementById("treeZoomIn");
-        var zoomOut = document.getElementById("treeZoomOut");
-        var reset = document.getElementById("treeReset");
+        svg.setAttribute("tabindex", "0");
 
-        if (zoomIn) {
-            zoomIn.addEventListener("click", function () {
-                scale = Math.min(2.6, scale * 1.18);
-                apply();
-            });
+        var area = svg.closest(".tree-canvas-wrapper") || svg.parentNode;
+        var pointerInside = false;
+
+        area.addEventListener("mouseenter", function () { pointerInside = true; });
+        area.addEventListener("mouseleave", function () { pointerInside = false; });
+
+        function typingSomewhere(target) {
+            if (!target || !target.tagName) {
+                return false;
+            }
+            var tag = target.tagName.toLowerCase();
+            return tag === "input" || tag === "textarea" || tag === "select" || target.isContentEditable;
         }
-        if (zoomOut) {
-            zoomOut.addEventListener("click", function () {
-                scale = Math.max(0.28, scale * 0.85);
-                apply();
-            });
+
+        document.addEventListener("keydown", function (event) {
+            if (typingSomewhere(event.target)) {
+                return;
+            }
+            if (!pointerInside && !area.contains(document.activeElement)) {
+                return;
+            }
+
+            var step = event.shiftKey ? 160 : 60;
+            if (event.key === "ArrowLeft") { translateX += step; }
+            else if (event.key === "ArrowRight") { translateX -= step; }
+            else if (event.key === "ArrowUp") { translateY += step; }
+            else if (event.key === "ArrowDown") { translateY -= step; }
+            else if (event.key === "+" || event.key === "=") { event.preventDefault(); zoomCentre(1.15); return; }
+            else if (event.key === "-" || event.key === "_") { event.preventDefault(); zoomCentre(0.87); return; }
+            else if (event.key === "0") { event.preventDefault(); fit(); return; }
+            else { return; }
+            event.preventDefault();
+            apply();
+        });
+
+        function bind(id, handler) {
+            var button = document.getElementById(id);
+            if (button) {
+                button.addEventListener("click", handler);
+            }
         }
-        if (reset) {
-            reset.addEventListener("click", function () {
-                scale = 1;
-                translateX = 0;
-                translateY = 0;
-                apply();
-            });
+
+        bind("treeZoomIn", function () { zoomCentre(1.15); });
+        bind("treeZoomOut", function () { zoomCentre(0.87); });
+        bind("treeFit", fit);
+        bind("treeReset", function () {
+            scale = 1;
+            translateX = 0;
+            translateY = 0;
+            apply();
+        });
+        bind("treePanLeft", function () { translateX += 140; apply(); });
+        bind("treePanRight", function () { translateX -= 140; apply(); });
+        bind("treePanUp", function () { translateY += 140; apply(); });
+        bind("treePanDown", function () { translateY -= 140; apply(); });
+
+        function openingView() {
+            var view = svg.viewBox.baseVal;
+            var box = content.getBBox();
+            if (!box.width || !box.height) {
+                return;
+            }
+
+            if (box.width <= view.width && box.height <= view.height) {
+                fit();
+                return;
+            }
+
+            var focus = content.querySelector(".focus-card");
+            if (!focus) {
+                fit();
+                return;
+            }
+
+            var spot = focus.getBBox();
+            var placed = focus.transform.baseVal.consolidate();
+            var spotX = placed ? placed.matrix.e : 0;
+            var spotY = placed ? placed.matrix.f : 0;
+
+            scale = 1;
+            translateX = view.width / 2 - (spotX + spot.width / 2);
+            translateY = view.height / 3 - (spotY + spot.height / 2);
+            apply();
         }
+
+        window.setTimeout(openingView, 40);
+
+        var resizeTimer = null;
+        window.addEventListener("resize", function () {
+            window.clearTimeout(resizeTimer);
+            resizeTimer = window.setTimeout(function () {
+                var host = svg.parentNode;
+                if (!host) {
+                    return;
+                }
+                var w = Math.max(host.clientWidth || 0, 320);
+                var h = Math.max(host.clientHeight || 0, 420);
+                svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+                fit();
+            }, 150);
+        });
     }
 
     global.FamilyTree = { render: render };

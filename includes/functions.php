@@ -10,6 +10,15 @@ function url(string $path = ''): string
     return BASE_URL . ltrim($path, '/');
 }
 
+function asset_url(string $path): string
+{
+    $clean = ltrim($path, '/');
+    $file = dirname(__DIR__) . '/' . $clean;
+    $stamp = is_file($file) ? filemtime($file) : 0;
+
+    return url($clean) . '?v=' . $stamp;
+}
+
 function redirect(string $path): void
 {
     header('Location: ' . url($path));
@@ -360,6 +369,7 @@ function generate_household_number(PDO $pdo): string
 function relationship_degree_label(int $degree): string
 {
     return match (true) {
+        $degree < 0 => 'Not Related',
         $degree <= 1 => 'Immediate Family',
         $degree === 2 => 'Second Degree',
         $degree === 3 => 'Third Degree',

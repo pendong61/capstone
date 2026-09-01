@@ -94,7 +94,7 @@ include APP_ROOT . '/templates/header.php';
                 <div class="d-flex flex-column gap-2">
                     <span class="badge-soft-accent">Category: <?= e(ucfirst($result['category'])) ?></span>
                     <span class="badge-soft-info">Degree of separation: <?= (int) $result['degree'] ?></span>
-                    <span class="badge-soft-warning"><?= e(relationship_degree_label(max(0, (int) $result['degree']))) ?></span>
+                    <span class="badge-soft-warning"><?= e(relationship_degree_label((int) $result['degree'])) ?></span>
                 </div>
             </div>
         </div>

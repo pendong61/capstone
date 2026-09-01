@@ -357,6 +357,23 @@ function analysis_validate_new_relationship(FamilyTreeEngine $engine, int $perso
         }
     }
 
+    if ($type === 'Step-Parent') {
+        if (in_array($relativeId, $engine->stepParentIds($personId), true)) {
+            $errors[] = resident_full_name($relative) . ' is already recorded as a step-parent of ' . resident_full_name($person) . '.';
+        }
+
+        if (in_array($relativeId, $engine->parentIds($personId), true) || in_array($personId, $engine->parentIds($relativeId), true)) {
+            $errors[] = 'These residents are already recorded as blood parent and child, so a step link cannot be added.';
+        }
+
+        $gap = analysis_year_gap($person['birthdate'], $relative['birthdate']);
+        if ($gap !== null && $gap < 0) {
+            $errors[] = 'The step-parent must be older than the child.';
+        } elseif ($gap !== null && $gap < 5) {
+            $warnings[] = 'The age gap of ' . $gap . ' year(s) is unusually small for a step-parent. Please verify the birthdates.';
+        }
+    }
+
     if ($type === 'Spouse') {
         if (in_array($relativeId, $engine->spouseIds($personId), true)) {
             $errors[] = 'These residents are already recorded as spouses.';
@@ -371,11 +388,15 @@ function analysis_validate_new_relationship(FamilyTreeEngine $engine, int $perso
         if ((int) $person['age'] < 18 || (int) $relative['age'] < 18) {
             $errors[] = 'A resident below 18 years old cannot be recorded as a spouse.';
         }
-        if (!empty($engine->spouseIds($personId))) {
-            $warnings[] = resident_full_name($person) . ' already has an existing spouse record.';
+        $personSpouses = count($engine->spouseIds($personId));
+        $relativeSpouses = count($engine->spouseIds($relativeId));
+        if ($personSpouses > 0) {
+            $warnings[] = resident_full_name($person) . ' already has ' . $personSpouses
+                . ' recorded spouse(s). This link will be saved as an additional marriage.';
         }
-        if (!empty($engine->spouseIds($relativeId))) {
-            $warnings[] = resident_full_name($relative) . ' already has an existing spouse record.';
+        if ($relativeSpouses > 0) {
+            $warnings[] = resident_full_name($relative) . ' already has ' . $relativeSpouses
+                . ' recorded spouse(s). This link will be saved as an additional marriage.';
         }
         $ageGap = abs((int) $person['age'] - (int) $relative['age']);
         if ($ageGap > 40) {

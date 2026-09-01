@@ -11,9 +11,9 @@ if (!defined('APP_NAME')) {
     <script src="<?= e(url('assets/js/charts.js')) ?>"></script>
 <?php endif; ?>
 <?php if (!empty($useTree)): ?>
-    <script src="<?= e(url('assets/js/family-tree.js')) ?>"></script>
+    <script src="<?= e(asset_url('assets/js/family-tree.js')) ?>"></script>
 <?php endif; ?>
-<script src="<?= e(url('assets/js/app.js')) ?>"></script>
+<script src="<?= e(asset_url('assets/js/app.js')) ?>"></script>
 <?php if (!empty($inlineScript)): ?>
     <script><?= $inlineScript ?></script>
 <?php endif; ?>

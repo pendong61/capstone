@@ -93,7 +93,7 @@ const RESIDENT_STATUS_OPTIONS = ['Active', 'Deceased', 'Transferred'];
 
 const HOUSE_OWNERSHIP_OPTIONS = ['Owned', 'Rented', 'Shared', 'Caretaker'];
 
-const RELATIONSHIP_TYPE_OPTIONS = ['Parent', 'Spouse', 'Sibling'];
+const RELATIONSHIP_TYPE_OPTIONS = ['Parent', 'Step-Parent', 'Spouse', 'Sibling'];
 
 const USER_ROLE_OPTIONS = ['Admin', 'Encoder'];
 

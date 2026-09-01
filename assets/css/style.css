@@ -1179,6 +1179,7 @@ a:hover {
     position: absolute;
     left: 14px;
     bottom: 14px;
+    max-width: calc(100% - 130px);
     background: rgba(255, 255, 255, 0.94);
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
@@ -1186,7 +1187,7 @@ a:hover {
     font-size: 0.74rem;
     color: var(--text-muted);
     box-shadow: var(--shadow-sm);
-    z-index: 5;
+    z-index: 4;
 }
 
 #familyTreeCanvas {
@@ -1236,6 +1237,26 @@ a:hover {
 .tree-link.spouse-link {
     stroke: var(--amber);
     stroke-dasharray: 5 4;
+}
+
+.tree-link.spouse-link-1 { stroke: #b8860f; }
+.tree-link.spouse-link-2 { stroke: #0e7490; }
+.tree-link.spouse-link-3 { stroke: #b23a5f; }
+.tree-link.spouse-link-4 { stroke: #6d28d9; }
+
+:root[data-theme="dark"] .tree-link.spouse-link-1 { stroke: #e8be55; }
+:root[data-theme="dark"] .tree-link.spouse-link-2 { stroke: #4ec8e4; }
+:root[data-theme="dark"] .tree-link.spouse-link-3 { stroke: #f08aa8; }
+:root[data-theme="dark"] .tree-link.spouse-link-4 { stroke: #b492f5; }
+
+.tree-link.step-link {
+    stroke: #7c3aed;
+    stroke-dasharray: 2 5;
+    stroke-linecap: round;
+}
+
+:root[data-theme="dark"] .tree-link.step-link {
+    stroke: #b492f5;
 }
 
 .relationship-path {
@@ -2518,4 +2539,153 @@ hr {
 :root[data-theme="dark"] .stat-tile.tone-success {
     --tile-a: #095238;
     --tile-b: #0f7550;
+}
+
+.rpicker {
+    position: relative;
+}
+
+.rpicker-input {
+    padding-right: 62px;
+}
+
+.rpicker.is-chosen .rpicker-input {
+    font-weight: 600;
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.rpicker-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text-muted);
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.rpicker-clear:hover {
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+.rpicker-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    max-height: 296px;
+    overflow-y: auto;
+    z-index: 40;
+    padding: 4px;
+}
+
+.rpicker-head {
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding: 8px 10px 5px;
+}
+
+.rpicker-item {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    width: 100%;
+    text-align: left;
+    border: 0;
+    background: transparent;
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    cursor: pointer;
+}
+
+.rpicker-item:hover {
+    background: var(--surface-alt);
+}
+
+.rpicker-item.is-suggested {
+    background: var(--accent-soft);
+}
+
+.rpicker-item.is-suggested:hover {
+    background: rgba(29, 78, 216, 0.18);
+}
+
+.rpicker-name {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.rpicker-meta {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.rpicker-empty {
+    padding: 14px 10px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.tree-pad {
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 6px;
+    box-shadow: var(--shadow-sm);
+    z-index: 6;
+}
+
+.tree-pad > div {
+    display: flex;
+    gap: 4px;
+}
+
+.tree-pad button {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text-muted);
+    width: 30px;
+    height: 26px;
+    border-radius: var(--radius-sm);
+    font-size: 0.66rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.tree-pad button:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+}
+
+:root[data-theme="dark"] .tree-pad {
+    background: rgba(16, 29, 48, 0.94);
+}
+
+:root[data-theme="dark"] .tree-pad button {
+    background: var(--surface-alt);
 }

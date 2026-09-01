@@ -112,7 +112,7 @@ CREATE TABLE `relationships` (
   `relationship_id`   INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `person_id`         INT UNSIGNED NOT NULL,
   `relative_id`       INT UNSIGNED NOT NULL,
-  `relationship_type` ENUM('Parent','Spouse','Sibling') NOT NULL,
+  `relationship_type` ENUM('Parent','Step-Parent','Spouse','Sibling') NOT NULL,
   `is_derived`        TINYINT(1) NOT NULL DEFAULT 0,
   `notes`             VARCHAR(180) DEFAULT NULL,
   `created_by`        INT UNSIGNED DEFAULT NULL,

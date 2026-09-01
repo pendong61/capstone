@@ -145,6 +145,18 @@ if (!defined('APP_NAME')) {
             </div>
         </div>
         <?php if (!empty($showLinkage)): ?>
+            <script id="residentPickerData" type="application/json"><?= json_encode(array_map(static function (array $row): array {
+                return [
+                    'id'     => (int) $row['resident_id'],
+                    'name'   => resident_listing_name($row),
+                    'sex'    => $row['sex'],
+                    'age'    => (int) $row['age'],
+                    'last'   => mb_strtolower((string) $row['last_name']),
+                    'middle' => mb_strtolower((string) ($row['middle_name'] ?? '')),
+                    'house'  => (string) ($row['household_number'] ?? ''),
+                ];
+            }, $residentOptions), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
+
             <div class="panel">
                 <div class="panel-header">
                     <div>
@@ -155,44 +167,56 @@ if (!defined('APP_NAME')) {
                 <div class="panel-body">
                     <div class="row g-3">
                         <div class="col-md-4">
-                            <label class="form-label" for="father_id">Father</label>
-                            <select class="form-select" id="father_id" name="father_id">
-                                <option value="">Not encoded</option>
-                                <?php foreach ($residentOptions as $option): ?>
-                                    <?php if ($option['sex'] !== 'Male') { continue; } ?>
-                                    <option value="<?= (int) $option['resident_id'] ?>" <?= (int) post_int('father_id') === (int) $option['resident_id'] ? 'selected' : '' ?>>
-                                        <?= e(resident_listing_name($option) . ' (' . (int) $option['age'] . ' yrs)') ?>
-                                    </option>
-                                <?php endforeach; ?>
+                            <label class="form-label" for="fatherSearch">Father</label>
+                            <div class="rpicker" data-rpicker data-rpicker-role="father" data-rpicker-sex="Male">
+                                <input type="hidden" name="father_id" id="father_id" value="<?= post_int('father_id') > 0 ? (int) post_int('father_id') : '' ?>">
+                                <input type="text" class="form-control rpicker-input" id="fatherSearch" placeholder="Type a name to search" autocomplete="off">
+                                <button class="rpicker-clear" type="button" data-rpicker-clear hidden>Clear</button>
+                                <div class="rpicker-menu" hidden></div>
+                            </div>
+                            <select class="form-select form-select-sm mt-2" name="father_link" aria-label="Type of father link">
+                                <option value="Parent" <?= post_value('father_link', 'Parent') === 'Parent' ? 'selected' : '' ?>>Biological father</option>
+                                <option value="Step-Parent" <?= post_value('father_link') === 'Step-Parent' ? 'selected' : '' ?>>Step-father</option>
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label" for="mother_id">Mother</label>
-                            <select class="form-select" id="mother_id" name="mother_id">
-                                <option value="">Not encoded</option>
-                                <?php foreach ($residentOptions as $option): ?>
-                                    <?php if ($option['sex'] !== 'Female') { continue; } ?>
-                                    <option value="<?= (int) $option['resident_id'] ?>" <?= (int) post_int('mother_id') === (int) $option['resident_id'] ? 'selected' : '' ?>>
-                                        <?= e(resident_listing_name($option) . ' (' . (int) $option['age'] . ' yrs)') ?>
-                                    </option>
-                                <?php endforeach; ?>
+                            <label class="form-label" for="motherSearch">Mother</label>
+                            <div class="rpicker" data-rpicker data-rpicker-role="mother" data-rpicker-sex="Female">
+                                <input type="hidden" name="mother_id" id="mother_id" value="<?= post_int('mother_id') > 0 ? (int) post_int('mother_id') : '' ?>">
+                                <input type="text" class="form-control rpicker-input" id="motherSearch" placeholder="Type a name to search" autocomplete="off">
+                                <button class="rpicker-clear" type="button" data-rpicker-clear hidden>Clear</button>
+                                <div class="rpicker-menu" hidden></div>
+                            </div>
+                            <select class="form-select form-select-sm mt-2" name="mother_link" aria-label="Type of mother link">
+                                <option value="Parent" <?= post_value('mother_link', 'Parent') === 'Parent' ? 'selected' : '' ?>>Biological mother</option>
+                                <option value="Step-Parent" <?= post_value('mother_link') === 'Step-Parent' ? 'selected' : '' ?>>Step-mother</option>
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label" for="spouse_id">Spouse</label>
-                            <select class="form-select" id="spouse_id" name="spouse_id">
-                                <option value="">Not encoded</option>
-                                <?php foreach ($residentOptions as $option): ?>
-                                    <option value="<?= (int) $option['resident_id'] ?>" <?= (int) post_int('spouse_id') === (int) $option['resident_id'] ? 'selected' : '' ?>>
-                                        <?= e(resident_listing_name($option) . ' (' . (int) $option['age'] . ' yrs)') ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
+                            <label class="form-label" for="spouseSearch">Spouse</label>
+                            <div class="rpicker" data-rpicker data-rpicker-role="spouse" data-rpicker-sex="">
+                                <input type="hidden" name="spouse_id" id="spouse_id" value="<?= post_int('spouse_id') > 0 ? (int) post_int('spouse_id') : '' ?>">
+                                <input type="text" class="form-control rpicker-input" id="spouseSearch" placeholder="Type a name to search" autocomplete="off">
+                                <button class="rpicker-clear" type="button" data-rpicker-clear hidden>Clear</button>
+                                <div class="rpicker-menu" hidden></div>
+                            </div>
                         </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="spouseTwoSearch">Another spouse</label>
+                            <div class="rpicker" data-rpicker data-rpicker-role="spouse" data-rpicker-sex="">
+                                <input type="hidden" name="spouse_id_two" id="spouse_id_two" value="<?= post_int('spouse_id_two') > 0 ? (int) post_int('spouse_id_two') : '' ?>">
+                                <input type="text" class="form-control rpicker-input" id="spouseTwoSearch" placeholder="Leave blank if not applicable" autocomplete="off">
+                                <button class="rpicker-clear" type="button" data-rpicker-clear hidden>Clear</button>
+                                <div class="rpicker-menu" hidden></div>
+                            </div>
+                            <div class="form-text">More spouses can be added later from the Relationships page.</div>
+                        </div>
+
                         <div class="col-12">
                             <div class="alert alert-info mb-0">
-                                Sibling relationships are detected automatically once the parents are encoded. The system also
-                                validates the age gap and blocks circular family records before saving.
+                                Type a few letters of a name to search. The system suggests likely parents from the surname
+                                and middle name entered above, detects siblings once the parents are encoded, validates the
+                                age gap, and blocks circular family records before saving.
                             </div>
                         </div>
                     </div>
